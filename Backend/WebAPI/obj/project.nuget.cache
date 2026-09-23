@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "w7HFQeh25c0=",
+  "success": true,
+  "projectFilePath": "/home/maskedk/Documents/BYU-I/CSE 310 - F26/Backend/WebAPI/WebAPI.csproj",
+  "expectedPackageFiles": [
+    "/home/maskedk/.nuget/packages/microsoft.aspnetcore.openapi/10.0.11/microsoft.aspnetcore.openapi.10.0.11.nupkg.sha512",
+    "/home/maskedk/.nuget/packages/microsoft.openapi/2.7.5/microsoft.openapi.2.7.5.nupkg.sha512"
+  ],
+  "logs": []
+}
