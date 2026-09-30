@@ -1,6 +1,10 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-export default function HomeScreen() {
+type HomeScreenProps = {
+  onOpenLanding?: () => void;
+};
+
+export default function HomeScreen({ onOpenLanding }: HomeScreenProps) {
   return (
     <View style={styles.screen}>
       <View testID="logo-space" style={styles.logoSpace} />
@@ -26,6 +30,14 @@ export default function HomeScreen() {
 
         <Pressable accessibilityRole="button" accessibilityLabel="Log In" style={styles.button}>
           <Text style={styles.buttonLabel}>Log In</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Go to Landing Screen"
+          onPress={onOpenLanding}
+          style={styles.button}
+        >
+          <Text style={styles.buttonLabel}>Go to Landing Screen</Text>
         </Pressable>
       </View>
     </View>
