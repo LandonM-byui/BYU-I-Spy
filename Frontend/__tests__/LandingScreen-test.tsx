@@ -31,4 +31,24 @@ describe('LandingScreen', () => {
     expect(onNavigateHome).toHaveBeenCalledTimes(1);
     expect(onNavigateProfile).toHaveBeenCalledTimes(1);
   });
+
+  it('opens Daily Find when the Daily Find button is pressed', async () => {
+    const onOpenDailyFind = jest.fn();
+    const { getByRole } = await render(<LandingScreen onOpenDailyFind={onOpenDailyFind} />);
+
+    await fireEvent.press(getByRole('button', { name: 'Daily Find' }));
+
+    expect(onOpenDailyFind).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens Finding Journey when its button is pressed', async () => {
+    const onOpenFindingJourney = jest.fn();
+    const { getByRole } = await render(
+      <LandingScreen onOpenFindingJourney={onOpenFindingJourney} />,
+    );
+
+    await fireEvent.press(getByRole('button', { name: 'Finding Journey' }));
+
+    expect(onOpenFindingJourney).toHaveBeenCalledTimes(1);
+  });
 });

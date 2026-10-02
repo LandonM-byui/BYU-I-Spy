@@ -2,18 +2,30 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import NavigationBar from '../components/NavigationBar';
 
 type LandingScreenProps = {
+  onOpenDailyFind?: () => void;
+  onOpenFindingJourney?: () => void;
   onNavigateHome?: () => void;
   onNavigateProfile?: () => void;
 };
 
-export default function LandingScreen({ onNavigateHome, onNavigateProfile }: LandingScreenProps) {
+export default function LandingScreen({
+  onOpenDailyFind,
+  onOpenFindingJourney,
+  onNavigateHome,
+  onNavigateProfile,
+}: LandingScreenProps) {
   return (
     <View style={styles.screen}>
       <View style={styles.buttons}>
-        <Pressable accessibilityRole="button" style={styles.button}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Daily Find" onPress={onOpenDailyFind} style={styles.button}>
           <Text style={styles.buttonLabel}>Daily Find</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" style={styles.button}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Finding Journey"
+          onPress={onOpenFindingJourney}
+          style={styles.button}
+        >
           <Text style={styles.buttonLabel}>Finding Journey</Text>
         </Pressable>
       </View>
