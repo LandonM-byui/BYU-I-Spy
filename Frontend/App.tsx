@@ -43,10 +43,8 @@ export default function App() {
   return (
     <>
       {currentScreen === 'login' ? (
-<<<<<<< HEAD
         <HomeScreen onOpenLanding={openLandingAndTestSupabase} />
-=======
-        <HomeScreen onOpenLanding={() => setCurrentScreen('landing')} />
+        //<HomeScreen onOpenLanding={() => setCurrentScreen('landing')} />
       ) : currentScreen === 'leaderboard' ? (
         <LeaderboardScreen
           onNavigateHome={() => setCurrentScreen('landing')}
@@ -61,7 +59,6 @@ export default function App() {
           onNavigateLeaderboard={() => setCurrentScreen('leaderboard')}
           onNavigateLogbook={() => setCurrentScreen('logbook')}
         />
->>>>>>> a9d07385a31a1681b439b4e2d2972f449e68bd29
       ) : currentScreen === 'profile' ? (
         <ProfileScreen
           onNavigateHome={() => setCurrentScreen('landing')}
