@@ -6,6 +6,8 @@ type LandingScreenProps = {
   onOpenFindingJourney?: () => void;
   onNavigateHome?: () => void;
   onNavigateProfile?: () => void;
+  onNavigateLeaderboard?: () => void;
+  onNavigateLogbook?: () => void;
 };
 
 export default function LandingScreen({
@@ -13,6 +15,8 @@ export default function LandingScreen({
   onOpenFindingJourney,
   onNavigateHome,
   onNavigateProfile,
+  onNavigateLeaderboard,
+  onNavigateLogbook,
 }: LandingScreenProps) {
   return (
     <View style={styles.screen}>
@@ -30,7 +34,7 @@ export default function LandingScreen({
         </Pressable>
       </View>
       <View style={styles.bottomNavigation}>
-        <NavigationBar onNavigateHome={onNavigateHome} onNavigateProfile={onNavigateProfile} />
+        <NavigationBar onNavigateHome={onNavigateHome} onNavigateProfile={onNavigateProfile} onNavigateLeaderboard={onNavigateLeaderboard} onNavigateLogbook={onNavigateLogbook} />
       </View>
     </View>
   );

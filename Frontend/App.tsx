@@ -12,13 +12,15 @@ import { supabase } from './src/data/supabase';
 import { captureDailyFindPhoto } from './src/services/captureDailyFindPhoto';
 import { invokeHelloWorld } from './src/services/invokeHelloWorld';
 import FindingJourneyScreen from './src/screens/FindingJourneyScreen';
+import LeaderboardScreen from './src/screens/LeaderboardScreen';
+import LogbookScreen from './src/screens/LogbookScreen';
 
 const dailyFindCamera = new ExpoDailyFindCamera();
 const helloWorldFunction = new SupabaseHelloWorldFunction(supabase);
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState<
-    'login' | 'landing' | 'profile' | 'daily-find' | 'finding-journey'
+    'login' | 'landing' | 'profile' | 'daily-find' | 'finding-journey' | 'leaderboard' | 'logbook'
   >('login');
 
   const openLandingAndTestSupabase = async () => {
@@ -41,22 +43,46 @@ export default function App() {
   return (
     <>
       {currentScreen === 'login' ? (
+<<<<<<< HEAD
         <HomeScreen onOpenLanding={openLandingAndTestSupabase} />
+=======
+        <HomeScreen onOpenLanding={() => setCurrentScreen('landing')} />
+      ) : currentScreen === 'leaderboard' ? (
+        <LeaderboardScreen
+          onNavigateHome={() => setCurrentScreen('landing')}
+          onNavigateProfile={() => setCurrentScreen('profile')}
+          onNavigateLeaderboard={() => setCurrentScreen('leaderboard')}
+          onNavigateLogbook={() => setCurrentScreen('logbook')}
+        />
+      ) : currentScreen === 'logbook' ? (
+        <LogbookScreen
+          onNavigateHome={() => setCurrentScreen('landing')}
+          onNavigateProfile={() => setCurrentScreen('profile')}
+          onNavigateLeaderboard={() => setCurrentScreen('leaderboard')}
+          onNavigateLogbook={() => setCurrentScreen('logbook')}
+        />
+>>>>>>> a9d07385a31a1681b439b4e2d2972f449e68bd29
       ) : currentScreen === 'profile' ? (
         <ProfileScreen
           onNavigateHome={() => setCurrentScreen('landing')}
           onNavigateProfile={() => setCurrentScreen('profile')}
+          onNavigateLeaderboard={() => setCurrentScreen('leaderboard')}
+          onNavigateLogbook={() => setCurrentScreen('logbook')}
         />
       ) : currentScreen === 'daily-find' ? (
         <DailyFindScreen
           onOpenCamera={() => captureDailyFindPhoto(dailyFindCamera)}
           onNavigateHome={() => setCurrentScreen('landing')}
           onNavigateProfile={() => setCurrentScreen('profile')}
+          onNavigateLeaderboard={() => setCurrentScreen('leaderboard')}
+          onNavigateLogbook={() => setCurrentScreen('logbook')}
         />
       ) : currentScreen === 'finding-journey' ? (
         <FindingJourneyScreen
           onNavigateHome={() => setCurrentScreen('landing')}
           onNavigateProfile={() => setCurrentScreen('profile')}
+          onNavigateLeaderboard={() => setCurrentScreen('leaderboard')}
+          onNavigateLogbook={() => setCurrentScreen('logbook')}
         />
       ) : (
         <LandingScreen
@@ -64,6 +90,8 @@ export default function App() {
           onOpenFindingJourney={() => setCurrentScreen('finding-journey')}
           onNavigateHome={() => setCurrentScreen('landing')}
           onNavigateProfile={() => setCurrentScreen('profile')}
+          onNavigateLeaderboard={() => setCurrentScreen('leaderboard')}
+          onNavigateLogbook={() => setCurrentScreen('logbook')}
         />
       )}
       <StatusBar style="auto" />

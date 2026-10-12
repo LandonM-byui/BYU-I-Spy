@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 type NavigationBarProps = {
   onNavigateHome?: () => void;
   onNavigateProfile?: () => void;
+  onNavigateLeaderboard?: () => void;
+  onNavigateLogbook?: () => void;
 };
 
 const navigationItems = [
@@ -12,7 +14,7 @@ const navigationItems = [
   { label: 'Profile', icon: '👤' },
 ];
 
-export default function NavigationBar({ onNavigateHome, onNavigateProfile }: NavigationBarProps) {
+export default function NavigationBar({ onNavigateHome, onNavigateProfile, onNavigateLeaderboard, onNavigateLogbook }: NavigationBarProps) {
   return (
     <View accessibilityLabel="App navigation" style={styles.bar}>
       {navigationItems.map(({ label, icon }) => (
@@ -25,7 +27,9 @@ export default function NavigationBar({ onNavigateHome, onNavigateProfile }: Nav
               ? onNavigateHome
               : label === 'Profile'
                 ? onNavigateProfile
-                : undefined
+                : label === 'Sign'
+                  ? onNavigateLeaderboard
+                : onNavigateLogbook
           }
           style={styles.item}
         >

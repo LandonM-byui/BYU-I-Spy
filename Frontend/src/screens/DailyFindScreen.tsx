@@ -6,12 +6,16 @@ type DailyFindScreenProps = {
   onOpenCamera?: () => Promise<DailyFindPhotoResult>;
   onNavigateHome?: () => void;
   onNavigateProfile?: () => void;
+  onNavigateLeaderboard?: () => void;
+  onNavigateLogbook?: () => void;
 };
 
 export default function DailyFindScreen({
   onOpenCamera,
   onNavigateHome,
   onNavigateProfile,
+  onNavigateLeaderboard,
+  onNavigateLogbook,
 }: DailyFindScreenProps) {
   const openCamera = async () => {
     try {
@@ -60,7 +64,7 @@ export default function DailyFindScreen({
       </View>
 
       <View style={styles.bottomNavigation}>
-        <NavigationBar onNavigateHome={onNavigateHome} onNavigateProfile={onNavigateProfile} />
+        <NavigationBar onNavigateHome={onNavigateHome} onNavigateProfile={onNavigateProfile} onNavigateLeaderboard={onNavigateLeaderboard} onNavigateLogbook={onNavigateLogbook} />
       </View>
     </View>
   );
