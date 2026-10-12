@@ -4,9 +4,11 @@ import NavigationBar from '../components/NavigationBar';
 type ProfileScreenProps = {
   onNavigateHome?: () => void;
   onNavigateProfile?: () => void;
+  onNavigateLeaderboard?: () => void;
+  onNavigateLogbook?: () => void;
 };
 
-export default function ProfileScreen({ onNavigateHome, onNavigateProfile }: ProfileScreenProps) {
+export default function ProfileScreen({ onNavigateHome, onNavigateProfile, onNavigateLeaderboard, onNavigateLogbook }: ProfileScreenProps) {
   return (
     <View style={styles.screen}>
       <View style={styles.profileCard}>
@@ -24,7 +26,7 @@ export default function ProfileScreen({ onNavigateHome, onNavigateProfile }: Pro
       </View>
 
       <View style={styles.bottomNavigation}>
-        <NavigationBar onNavigateHome={onNavigateHome} onNavigateProfile={onNavigateProfile} />
+        <NavigationBar onNavigateHome={onNavigateHome} onNavigateProfile={onNavigateProfile} onNavigateLeaderboard={onNavigateLeaderboard} onNavigateLogbook={onNavigateLogbook} />
       </View>
     </View>
   );

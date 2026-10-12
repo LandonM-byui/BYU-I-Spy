@@ -6,11 +6,15 @@ import { createFindingJourney } from '../services/createFindingJourney';
 type FindingJourneyScreenProps = {
   onNavigateHome?: () => void;
   onNavigateProfile?: () => void;
+  onNavigateLeaderboard?: () => void;
+  onNavigateLogbook?: () => void;
 };
 
 export default function FindingJourneyScreen({
   onNavigateHome,
   onNavigateProfile,
+  onNavigateLeaderboard,
+  onNavigateLogbook,
 }: FindingJourneyScreenProps) {
   const [countInput, setCountInput] = useState('');
   const [finds, setFinds] = useState<number[] | null>(null);
@@ -74,7 +78,7 @@ export default function FindingJourneyScreen({
       )}
 
       <View style={styles.bottomNavigation}>
-        <NavigationBar onNavigateHome={onNavigateHome} onNavigateProfile={onNavigateProfile} />
+        <NavigationBar onNavigateHome={onNavigateHome} onNavigateProfile={onNavigateProfile} onNavigateLeaderboard={onNavigateLeaderboard} onNavigateLogbook={onNavigateLogbook} />
       </View>
     </View>
   );
