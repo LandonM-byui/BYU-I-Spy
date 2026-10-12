@@ -3,6 +3,10 @@ import { Platform } from 'react-native';
 import App from '../App';
 import * as NavigationBar from 'expo-navigation-bar';
 
+jest.mock('../src/data/supabase', () => ({
+  supabase: { functions: { invoke: jest.fn() } },
+}));
+
 jest.mock('expo-navigation-bar', () => ({
   setVisibilityAsync: jest.fn(),
 }), { virtual: true });

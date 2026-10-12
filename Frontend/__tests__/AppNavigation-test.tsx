@@ -1,12 +1,37 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import { Platform } from 'react-native';
+import { supabase } from '../src/data/supabase';
 import App from '../App';
 
 jest.mock('expo-navigation-bar', () => ({
   setVisibilityAsync: jest.fn(),
 }), { virtual: true });
 
+jest.mock('../src/data/supabase', () => ({
+  supabase: { functions: { invoke: jest.fn() } },
+}));
+
 describe('App screen navigation', () => {
+  beforeEach(() => {
+    jest.mocked(supabase.functions.invoke).mockResolvedValue({
+      data: { message: 'Hello from Supabase' },
+      error: null,
+    } as never);
+  });
+
+  it('invokes the helloworld Edge Function and logs its result from the temporary landing button', async () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const { getByRole } = await render(<App />);
+
+    await fireEvent.press(getByRole('button', { name: 'Go to Landing Screen' }));
+
+    expect(getByRole('button', { name: 'Daily Find' })).toBeTruthy();
+    expect(supabase.functions.invoke).toHaveBeenCalledWith('helloworld');
+    expect(log).toHaveBeenCalledWith('Supabase helloworld response:', { message: 'Hello from Supabase' });
+    log.mockRestore();
+  });
+
   it('opens Profile from the profile menu item and returns to Landing from Home', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
     const { getByRole, getByText } = await render(<App />);

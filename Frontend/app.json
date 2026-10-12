@@ -1,27 +1,27 @@
 {
-    "expo":  {
-                 "name":  "BYU-I-Spy",
-                 "slug":  "byu-i-spy",
-                 "version":  "1.0.0",
-                 "orientation":  "portrait",
-                 "userInterfaceStyle":  "light",
-                 "plugins":  [
-                     [
-                         "expo-image-picker",
-                         {
-                             "cameraPermission":  "Allow BYU-I-Spy to use your camera to take a Daily Find photo.",
-                             "microphonePermission":  false
-                         }
-                     ]
-                 ],
-                 "ios":  {
-                             "supportsTablet":  true
-                         },
-                 "android":  {
-                                 "predictiveBackGestureEnabled":  false
-                             },
-                 "web":  {
-
-                         }
-             }
+  "expo": {
+    "name": "BYU-I-Spy",
+    "slug": "byu-i-spy",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Allow BYU-I-Spy to use your camera to take a Daily Find photo.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-sqlite",
+      "expo-asset"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {}
+  }
 }

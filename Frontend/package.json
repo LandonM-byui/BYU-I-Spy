@@ -3,12 +3,16 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
+    "@supabase/supabase-js": "^2.117.3",
     "expo": "~57.0.25",
+    "expo-asset": "~57.0.19",
     "expo-image-picker": "~57.0.20",
     "expo-navigation-bar": "~57.0.2",
+    "expo-sqlite": "~57.0.4",
     "expo-status-bar": "~57.0.1",
     "react": "19.2.3",
-    "react-native": "0.86.3"
+    "react-native": "0.86.3",
+    "react-native-url-polyfill": "^4.0.0"
   },
   "devDependencies": {
     "@testing-library/react-native": "^14.0.1",
