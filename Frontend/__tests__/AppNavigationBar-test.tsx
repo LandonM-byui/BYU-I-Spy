@@ -12,6 +12,16 @@ jest.mock('expo-navigation-bar', () => ({
 }), { virtual: true });
 
 describe('App Android navigation bar', () => {
+  const originalPlatform = Platform.OS;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  afterEach(() => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: originalPlatform });
+  });
+
   it('hides the system navigation bar and lets a swipe reveal it temporarily', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
     await render(<App />);
@@ -21,7 +31,6 @@ describe('App Android navigation bar', () => {
 
   it('does not change the system navigation bar on iOS', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
-    jest.clearAllMocks();
 
     await render(<App />);
 

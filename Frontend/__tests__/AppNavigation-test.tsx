@@ -27,7 +27,9 @@ describe('App screen navigation', () => {
     await fireEvent.press(getByRole('button', { name: 'Go to Landing Screen' }));
 
     expect(getByRole('button', { name: 'Daily Find' })).toBeTruthy();
-    expect(supabase.functions.invoke).toHaveBeenCalledWith('helloworld');
+    expect(supabase.functions.invoke).toHaveBeenCalledWith('new-hello-world', {
+      body: { name: 'Landon' },
+    });
     expect(log).toHaveBeenCalledWith('Supabase helloworld response:', { message: 'Hello from Supabase' });
     log.mockRestore();
   });

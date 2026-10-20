@@ -9,7 +9,9 @@ describe('SupabaseHelloWorldFunction', () => {
     await expect(new SupabaseHelloWorldFunction(client).invoke()).resolves.toEqual({
       message: 'Hello world',
     });
-    expect(invoke).toHaveBeenCalledWith('helloworld');
+    expect(invoke).toHaveBeenCalledWith('new-hello-world', {
+      body: { name: 'Landon' },
+    });
   });
 
   it('throws the Supabase error when the Edge Function request fails', async () => {
