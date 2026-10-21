@@ -1,9 +1,12 @@
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { DailyFindPhotoResult } from '../domain/DailyFindCamera';
+import { DailyFindTimer } from '../services/DailyFindTimer';
 import NavigationBar from '../components/NavigationBar';
 
 type DailyFindScreenProps = {
   onOpenCamera?: () => Promise<DailyFindPhotoResult>;
+  onPhotoSubmitted?: (photo: string, elapsedSeconds: number) => void;
   onNavigateHome?: () => void;
   onNavigateProfile?: () => void;
   onNavigateLeaderboard?: () => void;
@@ -12,14 +15,41 @@ type DailyFindScreenProps = {
 
 export default function DailyFindScreen({
   onOpenCamera,
+  onPhotoSubmitted,
   onNavigateHome,
   onNavigateProfile,
   onNavigateLeaderboard,
   onNavigateLogbook,
 }: DailyFindScreenProps) {
+  const timer = useRef(new DailyFindTimer());
+  const interval = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+
+  useEffect(() => {
+    timer.current.start();
+    interval.current = setInterval(() => {
+      setElapsedSeconds(timer.current.getElapsedSeconds());
+    }, 250);
+
+    return () => {
+      if (interval.current !== null) {
+        clearInterval(interval.current);
+      }
+    };
+  }, []);
+
   const openCamera = async () => {
     try {
       const result = await onOpenCamera?.();
+      if (result?.status === 'captured') {
+        const finalElapsedSeconds = timer.current.stop();
+        setElapsedSeconds(finalElapsedSeconds);
+        if (interval.current !== null) {
+          clearInterval(interval.current);
+          interval.current = null;
+        }
+        onPhotoSubmitted?.(result.uri, finalElapsedSeconds);
+      }
       if (result?.status === 'permission-denied') {
         Alert.alert(
           'Camera permission required',
@@ -47,7 +77,7 @@ export default function DailyFindScreen({
           <Text style={styles.pictureText}>of</Text>
           <Text style={styles.pictureText}>thing</Text>
         </View>
-        <Text style={styles.timer}>Timer: 00:00:00</Text>
+        <Text style={styles.timer}>Timer: {DailyFindTimer.format(elapsedSeconds)}</Text>
       </View>
 
       <View style={styles.cameraArea}>
