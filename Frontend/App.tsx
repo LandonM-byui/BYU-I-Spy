@@ -7,32 +7,36 @@ import LandingScreen from './src/screens/LandingScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import DailyFindScreen from './src/screens/DailyFindScreen';
 import { ExpoDailyFindCamera } from './src/data/ExpoDailyFindCamera';
-import { SupabaseHelloWorldFunction } from './src/data/SupabaseHelloWorldFunction';
+import { SupabaseDailyChallengeFunctions } from './src/data/SupabaseDailyChallengeFunctions';
+import { signInWithEmailAndPassword } from './src/data/SupabaseSignIn';
 import { supabase } from './src/data/supabase';
 import { captureDailyFindPhoto } from './src/services/captureDailyFindPhoto';
 import { DailyFindPhotoStore } from './src/services/DailyFindPhotoStore';
-import { invokeHelloWorld } from './src/services/invokeHelloWorld';
 import FindingJourneyScreen from './src/screens/FindingJourneyScreen';
 import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import LogbookScreen from './src/screens/LogbookScreen';
 
 const dailyFindCamera = new ExpoDailyFindCamera();
 const dailyFindPhotoStore = new DailyFindPhotoStore();
-const helloWorldFunction = new SupabaseHelloWorldFunction(supabase);
+const dailyChallengeFunctions = new SupabaseDailyChallengeFunctions(supabase);
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState<
     'login' | 'landing' | 'profile' | 'daily-find' | 'finding-journey' | 'leaderboard' | 'logbook'
   >('login');
+  const [signInError, setSignInError] = useState<string | null>(null);
+  const [isSigningIn, setIsSigningIn] = useState(false);
 
-  const openLandingAndTestSupabase = async () => {
-    setCurrentScreen('landing');
-
+  const handleSignIn = async (email: string, password: string) => {
+    setIsSigningIn(true);
+    setSignInError(null);
     try {
-      const result = await invokeHelloWorld(helloWorldFunction);
-      console.log('Supabase helloworld response:', result);
+      await signInWithEmailAndPassword(supabase, email, password);
+      setCurrentScreen('landing');
     } catch (error) {
-      console.error('Supabase helloworld error:', error);
+      setSignInError(error instanceof Error ? error.message : 'Sign in failed. Please try again.');
+    } finally {
+      setIsSigningIn(false);
     }
   };
 
@@ -45,8 +49,7 @@ export default function App() {
   return (
     <>
       {currentScreen === 'login' ? (
-        <HomeScreen onOpenLanding={openLandingAndTestSupabase} />
-        //<HomeScreen onOpenLanding={() => setCurrentScreen('landing')} />
+        <HomeScreen onSignIn={handleSignIn} errorMessage={signInError} isSigningIn={isSigningIn} />
       ) : currentScreen === 'leaderboard' ? (
         <LeaderboardScreen
           onNavigateHome={() => setCurrentScreen('landing')}
@@ -70,6 +73,8 @@ export default function App() {
         />
       ) : currentScreen === 'daily-find' ? (
         <DailyFindScreen
+          onStartChallenge={() => dailyChallengeFunctions.start()}
+          onCheckChallenge={(coordinates) => dailyChallengeFunctions.check(coordinates)}
           onOpenCamera={async () => {
             const result = await captureDailyFindPhoto(dailyFindCamera);
             if (result.status === 'captured') {

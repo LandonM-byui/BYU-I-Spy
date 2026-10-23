@@ -1,44 +1,51 @@
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 import { supabase } from '../src/data/supabase';
 import App from '../App';
 
 jest.mock('expo-navigation-bar', () => ({
   setVisibilityAsync: jest.fn(),
-}), { virtual: true });
+}));
 
 jest.mock('../src/data/supabase', () => ({
-  supabase: { functions: { invoke: jest.fn() } },
+  supabase: { functions: { invoke: jest.fn() }, auth: { signInWithPassword: jest.fn() } },
+}));
+
+jest.mock('../src/data/ExpoDailyFindCamera', () => ({
+  ExpoDailyFindCamera: jest.fn().mockImplementation(() => ({
+    capturePhoto: jest.fn().mockResolvedValue({ status: 'captured', uri: 'file:///photo.jpg', latitude: 43, longitude: -111 }),
+  })),
 }));
 
 describe('App screen navigation', () => {
   beforeEach(() => {
+    jest.mocked(supabase.auth.signInWithPassword).mockResolvedValue({ data: { session: {} }, error: null } as never);
     jest.mocked(supabase.functions.invoke).mockResolvedValue({
-      data: { message: 'Hello from Supabase' },
+      data: {
+        challenge: { challenge_id: 'challenge-1', title: 'Picture of thing', instructions: 'Find this', photo_url: 'https://example.com/item.jpg' },
+        attempt: { started_at: '2026-10-23T12:00:00Z', completed_at: null, verification_status: 'pending', points_earned: 0, seconds_remaining: 5_400 },
+      },
       error: null,
     } as never);
   });
 
-  it('invokes the helloworld Edge Function and logs its result from the temporary landing button', async () => {
+  it('signs in with email and password before showing the landing screen', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
-    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
-    const { getByRole } = await render(<App />);
-
-    await fireEvent.press(getByRole('button', { name: 'Go to Landing Screen' }));
-
-    expect(getByRole('button', { name: 'Daily Find' })).toBeTruthy();
-    expect(supabase.functions.invoke).toHaveBeenCalledWith('new-hello-world', {
-      body: { name: 'Landon' },
-    });
-    expect(log).toHaveBeenCalledWith('Supabase helloworld response:', { message: 'Hello from Supabase' });
-    log.mockRestore();
+    const { getByRole, getByLabelText } = await render(<App />);
+    await fireEvent.changeText(getByLabelText('Email'), 'user@example.com');
+    await fireEvent.changeText(getByLabelText('Password'), 'secret');
+    await fireEvent.press(getByRole('button', { name: 'Log In' }));
+    expect(await getByRole('button', { name: 'Daily Find' })).toBeTruthy();
+    expect(supabase.auth.signInWithPassword).toHaveBeenCalledWith({ email: 'user@example.com', password: 'secret' });
   });
 
   it('opens Profile from the profile menu item and returns to Landing from Home', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
-    const { getByRole, getByText } = await render(<App />);
+    const { getByRole, getByText, getByLabelText } = await render(<App />);
 
-    await fireEvent.press(getByRole('button', { name: 'Go to Landing Screen' }));
+    await fireEvent.changeText(getByLabelText('Email'), 'user@example.com');
+    await fireEvent.changeText(getByLabelText('Password'), 'secret');
+    await fireEvent.press(getByRole('button', { name: 'Log In' }));
     await fireEvent.press(getByRole('button', { name: 'Profile' }));
     expect(getByText('Current Points: —')).toBeTruthy();
 
@@ -48,21 +55,39 @@ describe('App screen navigation', () => {
 
   it('opens Daily Find from the Landing Screen', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
-    const { getByRole, getByText } = await render(<App />);
+    const { getByRole, getByText, getByLabelText } = await render(<App />);
 
-    await fireEvent.press(getByRole('button', { name: 'Go to Landing Screen' }));
+    await fireEvent.changeText(getByLabelText('Email'), 'user@example.com');
+    await fireEvent.changeText(getByLabelText('Password'), 'secret');
+    await fireEvent.press(getByRole('button', { name: 'Log In' }));
     await fireEvent.press(getByRole('button', { name: 'Daily Find' }));
 
-    expect(getByText('Picture')).toBeTruthy();
-    expect(getByText('thing')).toBeTruthy();
+    expect(getByText('Picture of thing')).toBeTruthy();
     expect(getByRole('button', { name: 'Open camera' })).toBeTruthy();
+    await waitFor(() => expect(supabase.functions.invoke).toHaveBeenCalledWith('start-daily-challenge'));
+  });
+
+  it('sends captured coordinates to the check challenge function', async () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
+    const { getByRole, getByLabelText, findByText } = await render(<App />);
+    await fireEvent.changeText(getByLabelText('Email'), 'user@example.com');
+    await fireEvent.changeText(getByLabelText('Password'), 'secret');
+    await fireEvent.press(getByRole('button', { name: 'Log In' }));
+    await fireEvent.press(getByRole('button', { name: 'Daily Find' }));
+    await findByText('Picture of thing');
+    await fireEvent.press(getByRole('button', { name: 'Open camera' }));
+    await waitFor(() => expect(supabase.functions.invoke).toHaveBeenCalledWith('check-daily-challenge', {
+      body: { latitude: 43, longitude: -111 },
+    }));
   });
 
   it('opens Finding Journey and resets its count prompt after leaving', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
     const { getByRole, getByText, getByLabelText, queryByLabelText } = await render(<App />);
 
-    await fireEvent.press(getByRole('button', { name: 'Go to Landing Screen' }));
+    await fireEvent.changeText(getByLabelText('Email'), 'user@example.com');
+    await fireEvent.changeText(getByLabelText('Password'), 'secret');
+    await fireEvent.press(getByRole('button', { name: 'Log In' }));
     await fireEvent.press(getByRole('button', { name: 'Finding Journey' }));
     await fireEvent.changeText(getByLabelText('Number of finds'), '3');
     await fireEvent.press(getByRole('button', { name: 'Create Journey' }));

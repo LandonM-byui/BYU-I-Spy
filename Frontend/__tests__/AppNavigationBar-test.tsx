@@ -9,7 +9,7 @@ jest.mock('../src/data/supabase', () => ({
 
 jest.mock('expo-navigation-bar', () => ({
   setVisibilityAsync: jest.fn(),
-}), { virtual: true });
+}));
 
 describe('App Android navigation bar', () => {
   const originalPlatform = Platform.OS;

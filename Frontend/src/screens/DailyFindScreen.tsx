@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { DailyFindPhotoResult } from '../domain/DailyFindCamera';
+import { DailyChallenge, DailyChallengeCheck } from '../domain/DailyChallenge';
 import { DailyFindTimer } from '../services/DailyFindTimer';
 import NavigationBar from '../components/NavigationBar';
 
 type DailyFindScreenProps = {
   onOpenCamera?: () => Promise<DailyFindPhotoResult>;
   onPhotoSubmitted?: (photo: string, elapsedSeconds: number) => void;
+  challenge?: DailyChallenge | null;
+  onStartChallenge?: () => Promise<DailyChallenge>;
+  onCheckChallenge?: (coordinates: { latitude: number; longitude: number }) => Promise<DailyChallengeCheck>;
   onNavigateHome?: () => void;
   onNavigateProfile?: () => void;
   onNavigateLeaderboard?: () => void;
@@ -16,25 +20,52 @@ type DailyFindScreenProps = {
 export default function DailyFindScreen({
   onOpenCamera,
   onPhotoSubmitted,
+  challenge: initialChallenge,
+  onStartChallenge,
+  onCheckChallenge,
   onNavigateHome,
   onNavigateProfile,
   onNavigateLeaderboard,
   onNavigateLogbook,
 }: DailyFindScreenProps) {
-  const timer = useRef(new DailyFindTimer());
   const interval = useRef<ReturnType<typeof setInterval> | null>(null);
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const initialSecondsRemaining = useRef(initialChallenge?.attempt.seconds_remaining ?? 5_400);
+  const [secondsRemaining, setSecondsRemaining] = useState(initialChallenge?.attempt.seconds_remaining ?? 5_400);
+  const [challenge, setChallenge] = useState(initialChallenge ?? null);
+  const [successPoints, setSuccessPoints] = useState<number | null>(null);
+  const [notCloseEnough, setNotCloseEnough] = useState(false);
+  const [expired, setExpired] = useState(false);
 
   useEffect(() => {
-    timer.current.start();
+    let active = true;
+    if (onStartChallenge) {
+      void onStartChallenge().then((started) => {
+        if (active) {
+          setChallenge(started);
+          initialSecondsRemaining.current = started.attempt.seconds_remaining;
+          setSecondsRemaining(started.attempt.seconds_remaining);
+        }
+      }).catch(() => {
+        if (active) Alert.alert('Daily Find unavailable', 'Could not start today’s Daily Find. Please try again.');
+      });
+    }
     interval.current = setInterval(() => {
-      setElapsedSeconds(timer.current.getElapsedSeconds());
-    }, 250);
+      setSecondsRemaining((remaining) => {
+        if (remaining <= 1) {
+          setExpired(true);
+          if (interval.current !== null) clearInterval(interval.current);
+          interval.current = null;
+          return 0;
+        }
+        return remaining - 1;
+      });
+    }, 1_000);
 
     return () => {
       if (interval.current !== null) {
         clearInterval(interval.current);
       }
+      active = false;
     };
   }, []);
 
@@ -42,13 +73,25 @@ export default function DailyFindScreen({
     try {
       const result = await onOpenCamera?.();
       if (result?.status === 'captured') {
-        const finalElapsedSeconds = timer.current.stop();
-        setElapsedSeconds(finalElapsedSeconds);
-        if (interval.current !== null) {
-          clearInterval(interval.current);
-          interval.current = null;
+        let check: DailyChallengeCheck | undefined;
+        try {
+          check = await onCheckChallenge?.({ latitude: result.latitude, longitude: result.longitude });
+        } catch {
+          Alert.alert('Could not verify location', 'Your Daily Find is still active. Please try taking another photo.');
+          return;
         }
-        onPhotoSubmitted?.(result.uri, finalElapsedSeconds);
+        if (check?.success) {
+          const finalElapsedSeconds = initialSecondsRemaining.current - secondsRemaining;
+          setNotCloseEnough(false);
+          setSuccessPoints(check.points);
+          if (interval.current !== null) {
+            clearInterval(interval.current);
+            interval.current = null;
+          }
+          onPhotoSubmitted?.(result.uri, finalElapsedSeconds);
+        } else if (check && !check.success) {
+          setNotCloseEnough(true);
+        }
       }
       if (result?.status === 'permission-denied') {
         Alert.alert(
@@ -56,6 +99,7 @@ export default function DailyFindScreen({
           'Allow camera access in your device settings to take a Daily Find photo.',
         );
       }
+      if (result?.status === 'location-denied') Alert.alert('Location permission required', 'Allow location access to check your Daily Find.');
     } catch {
       Alert.alert('Camera unavailable', 'The camera could not be opened. Please try again.');
     }
@@ -72,12 +116,17 @@ export default function DailyFindScreen({
 
       <View style={styles.challenge}>
         <Text style={styles.findLabel}>Find:</Text>
+        {challenge ? <Text style={styles.challengeTitle}>{challenge.challenge.title}</Text> : null}
+        {challenge ? <Text style={styles.instructions}>{challenge.challenge.instructions}</Text> : null}
         <View style={styles.pictureCard}>
-          <Text style={styles.pictureText}>Picture</Text>
-          <Text style={styles.pictureText}>of</Text>
-          <Text style={styles.pictureText}>thing</Text>
+          {challenge?.challenge.photo_url ? (
+            <Image accessibilityLabel="Daily Find picture" source={{ uri: challenge.challenge.photo_url }} style={styles.challengeImage} />
+          ) : <><Text style={styles.pictureText}>Picture</Text><Text style={styles.pictureText}>of</Text><Text style={styles.pictureText}>thing</Text></>}
         </View>
-        <Text style={styles.timer}>Timer: {DailyFindTimer.format(elapsedSeconds)}</Text>
+        <Text style={styles.timer}>Timer: {DailyFindTimer.format(secondsRemaining)}</Text>
+        {notCloseEnough ? <Text accessibilityRole="alert" style={styles.notCloseEnough}>Not close enough yet. Move closer and try again.</Text> : null}
+        {successPoints !== null ? <Text accessibilityRole="alert" style={styles.result}>Success! You earned {successPoints} points.</Text> : null}
+        {expired ? <Text accessibilityRole="alert" style={styles.result}>Time is up. Daily Find has ended.</Text> : null}
       </View>
 
       <View style={styles.cameraArea}>
@@ -85,6 +134,7 @@ export default function DailyFindScreen({
           accessibilityRole="button"
           accessibilityLabel="Open camera"
           onPress={openCamera}
+          disabled={expired || successPoints !== null}
           style={styles.cameraButton}
         >
           <View style={styles.cameraBody}>
@@ -142,6 +192,8 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '600',
   },
+  challengeTitle: { color: '#333333', fontSize: 20, fontWeight: '600', textAlign: 'center', marginBottom: 6 },
+  instructions: { color: '#444444', fontSize: 16, textAlign: 'center', marginBottom: 10 },
   pictureCard: {
     width: 180,
     height: 180,
@@ -156,11 +208,14 @@ const styles = StyleSheet.create({
     color: '#444444',
     fontSize: 22,
   },
+  challengeImage: { width: '100%', height: '100%', resizeMode: 'contain' },
   timer: {
     marginTop: 10,
     color: '#444444',
     fontSize: 18,
   },
+  result: { marginTop: 12, color: '#166534', fontSize: 18, fontWeight: '600' },
+  notCloseEnough: { marginTop: 12, color: '#9a3412', fontSize: 16, fontWeight: '600', textAlign: 'center' },
   cameraArea: {
     flex: 1,
     alignItems: 'center',

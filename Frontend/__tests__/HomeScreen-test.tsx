@@ -2,22 +2,22 @@ import { fireEvent, render } from '@testing-library/react-native';
 import HomeScreen from '../src/screens/HomeScreen';
 
 describe('HomeScreen', () => {
-  it('shows labeled username and password entries and a Log In button', async () => {
+  it('shows labeled email and password entries and a Log In button', async () => {
     const { getByText, getByLabelText, getByRole } = await render(<HomeScreen />);
 
-    expect(getByText('Username')).toBeTruthy();
-    expect(getByLabelText('Username')).toBeTruthy();
+    expect(getByText('Email')).toBeTruthy();
+    expect(getByLabelText('Email')).toBeTruthy();
     expect(getByText('Password')).toBeTruthy();
     expect(getByLabelText('Password')).toBeTruthy();
     expect(getByRole('button', { name: 'Log In' })).toBeTruthy();
   });
 
-  it('calls the landing action when the temporary button is pressed', async () => {
-    const onOpenLanding = jest.fn();
-    const { getByRole } = await render(<HomeScreen onOpenLanding={onOpenLanding} />);
-
-    fireEvent.press(getByRole('button', { name: 'Go to Landing Screen' }));
-
-    expect(onOpenLanding).toHaveBeenCalledTimes(1);
+  it('submits the email and password to the sign in action', async () => {
+    const onSignIn = jest.fn();
+    const { getByLabelText, getByRole } = await render(<HomeScreen onSignIn={onSignIn} />);
+    await fireEvent.changeText(getByLabelText('Email'), 'user@example.com');
+    await fireEvent.changeText(getByLabelText('Password'), 'secret');
+    await fireEvent.press(getByRole('button', { name: 'Log In' }));
+    expect(onSignIn).toHaveBeenCalledWith('user@example.com', 'secret');
   });
 });

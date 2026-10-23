@@ -1,20 +1,28 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
 
 type HomeScreenProps = {
-  onOpenLanding?: () => void;
+  onSignIn?: (email: string, password: string) => void;
+  errorMessage?: string | null;
+  isSigningIn?: boolean;
 };
 
-export default function HomeScreen({ onOpenLanding }: HomeScreenProps) {
+export default function HomeScreen({ onSignIn, errorMessage, isSigningIn }: HomeScreenProps) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   return (
     <View style={styles.screen}>
       <View testID="logo-space" style={styles.logoSpace} />
 
       <View style={styles.formArea}>
         <View style={styles.fieldGroup}>
-          <Text style={styles.label}>Username</Text>
+          <Text style={styles.label}>Email</Text>
           <TextInput
-            accessibilityLabel="Username"
+            accessibilityLabel="Email"
             autoCapitalize="none"
+            keyboardType="email-address"
+            onChangeText={setEmail}
+            value={email}
             style={styles.input}
           />
         </View>
@@ -24,20 +32,15 @@ export default function HomeScreen({ onOpenLanding }: HomeScreenProps) {
           <TextInput
             accessibilityLabel="Password"
             secureTextEntry
+            onChangeText={setPassword}
+            value={password}
             style={styles.input}
           />
         </View>
 
-        <Pressable accessibilityRole="button" accessibilityLabel="Log In" style={styles.button}>
-          <Text style={styles.buttonLabel}>Log In</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Go to Landing Screen"
-          onPress={onOpenLanding}
-          style={styles.button}
-        >
-          <Text style={styles.buttonLabel}>Go to Landing Screen</Text>
+        {errorMessage ? <Text accessibilityRole="alert">{errorMessage}</Text> : null}
+        <Pressable accessibilityRole="button" accessibilityLabel="Log In" disabled={isSigningIn} onPress={() => onSignIn?.(email.trim(), password)} style={styles.button}>
+          <Text style={styles.buttonLabel}>{isSigningIn ? 'Signing In…' : 'Log In'}</Text>
         </Pressable>
       </View>
     </View>

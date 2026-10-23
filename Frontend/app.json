@@ -14,7 +14,13 @@
         }
       ],
       "expo-sqlite",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow BYU-I-Spy to use your location to verify a Daily Find."
+        }
+      ]
     ],
     "ios": {
       "supportsTablet": true
