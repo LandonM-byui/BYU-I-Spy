@@ -1,0 +1,110 @@
+import { FindingJourneyService } from '../src/services/FindingJourneyService';
+import { FindingJourney, FindingJourneyRepository } from '../src/domain/FindingJourney';
+import { FindingJourneyLandmark } from '../src/domain/FindingJourney';
+
+describe('FindingJourneyService', () => {
+  const landmarks: FindingJourneyLandmark[] = [
+    { id: 1, name: 'Library', photoUrl: 'library.jpg', latitude: 43, longitude: -111 },
+    { id: 2, name: 'Garden', photoUrl: 'garden.jpg', latitude: 43.00001, longitude: -111 },
+  ];
+
+  class MemoryJourneyRepository implements FindingJourneyRepository {
+    journey: FindingJourney | null = null;
+    async load() { return this.journey; }
+    async save(journey: FindingJourney) { this.journey = journey; }
+    async clear() { this.journey = null; }
+  }
+
+  it('starts a journey with a timeout of thirty minutes per find', async () => {
+    const repository = new MemoryJourneyRepository();
+    const service = new FindingJourneyService({
+      landmarks: { loadAll: jest.fn().mockResolvedValue(landmarks) },
+      journeys: repository,
+      now: () => 1_000,
+    });
+
+    const journey = await service.start(2);
+
+    expect(journey).toMatchObject({
+      startedAt: 1_000,
+      expiresAt: 3_601_000,
+      points: 0,
+      completedFindIds: [],
+      status: 'active',
+    });
+    expect(journey.finds).toHaveLength(2);
+    expect(repository.journey).toEqual(journey);
+  });
+
+  it('awards 100 points and unlocks the next find after a nearby check', async () => {
+    const repository = new MemoryJourneyRepository();
+    const service = new FindingJourneyService({
+      landmarks: { loadAll: jest.fn().mockResolvedValue(landmarks) },
+      journeys: repository,
+      now: () => 1_000,
+    });
+    await service.start(2);
+
+    const updated = await service.completeCurrentFind({ latitude: 43, longitude: -111 });
+
+    expect(updated.points).toBe(100);
+    expect(updated.completedFindIds).toEqual([1]);
+    expect(updated.status).toBe('active');
+  });
+
+  it('does not complete a find when the location is more than ten meters away', async () => {
+    const service = new FindingJourneyService({
+      landmarks: { loadAll: jest.fn().mockResolvedValue(landmarks) },
+      journeys: new MemoryJourneyRepository(),
+      now: () => 1_000,
+    });
+    await service.start(2);
+
+    await expect(service.completeCurrentFind({ latitude: 43.001, longitude: -111 })).rejects.toThrow(
+      'Move within 10 meters of this find to complete it.',
+    );
+  });
+
+  it('marks an expired journey timed out and retains points already earned', async () => {
+    const repository = new MemoryJourneyRepository();
+    let now = 1_000;
+    const service = new FindingJourneyService({
+      landmarks: { loadAll: jest.fn().mockResolvedValue(landmarks) },
+      journeys: repository,
+      now: () => now,
+    });
+    await service.start(2);
+    await service.completeCurrentFind({ latitude: 43, longitude: -111 });
+    now = 3_601_000;
+
+    await expect(service.resume()).resolves.toMatchObject({ status: 'timed-out', points: 100 });
+  });
+
+  it('completes the journey after the final find', async () => {
+    const service = new FindingJourneyService({
+      landmarks: { loadAll: jest.fn().mockResolvedValue(landmarks.slice(0, 1)) },
+      journeys: new MemoryJourneyRepository(),
+      now: () => 1_000,
+    });
+    await service.start(1);
+
+    const updated = await service.completeCurrentFind({ latitude: 43, longitude: -111 });
+
+    expect(updated.status).toBe('completed');
+    expect(updated.points).toBe(100);
+  });
+
+  it('chooses a distinct random subset of the available landmarks', async () => {
+    const service = new FindingJourneyService({
+      landmarks: { loadAll: jest.fn().mockResolvedValue([...landmarks, { ...landmarks[0], id: 3, name: 'Museum' }]) },
+      journeys: new MemoryJourneyRepository(),
+      now: () => 1_000,
+      random: () => 0.999,
+    });
+
+    const journey = await service.start(2);
+
+    expect(journey.finds.map(({ id }) => id)).toEqual([1, 2]);
+    expect(new Set(journey.finds.map(({ id }) => id)).size).toBe(2);
+  });
+});

@@ -8,7 +8,35 @@ jest.mock('expo-navigation-bar', () => ({
 }));
 
 jest.mock('../src/data/supabase', () => ({
-  supabase: { functions: { invoke: jest.fn() }, auth: { signInWithPassword: jest.fn() } },
+  ...(() => {
+    if (typeof globalThis.localStorage === 'undefined') {
+      const values = new Map<string, string>();
+      Object.defineProperty(globalThis, 'localStorage', {
+        configurable: true,
+        value: {
+          getItem: (key: string) => values.get(key) ?? null,
+          setItem: (key: string, value: string) => values.set(key, value),
+          removeItem: (key: string) => values.delete(key),
+        },
+      });
+    }
+    return {};
+  })(),
+  supabase: {
+    functions: { invoke: jest.fn() },
+    auth: { signInWithPassword: jest.fn() },
+    from: jest.fn(() => ({
+      select: jest.fn().mockResolvedValue({
+        data: [
+          { landmark_location_id: 1, name: 'Library', photo_path: 'library.jpg', latitude: 43, longitude: -111 },
+          { landmark_location_id: 2, name: 'Garden', photo_path: 'garden.jpg', latitude: 43, longitude: -111 },
+          { landmark_location_id: 3, name: 'Museum', photo_path: 'museum.jpg', latitude: 43, longitude: -111 },
+        ],
+        error: null,
+      }),
+    })),
+    storage: { from: jest.fn(() => ({ createSignedUrl: jest.fn(async (path: string) => ({ data: { signedUrl: path }, error: null })) })) },
+  },
 }));
 
 jest.mock('../src/data/ExpoDailyFindCamera', () => ({
@@ -19,6 +47,7 @@ jest.mock('../src/data/ExpoDailyFindCamera', () => ({
 
 describe('App screen navigation', () => {
   beforeEach(() => {
+    localStorage.removeItem('byu-i-spy.finding-journey');
     jest.mocked(supabase.auth.signInWithPassword).mockResolvedValue({ data: { session: {} }, error: null } as never);
     jest.mocked(supabase.functions.invoke).mockResolvedValue({
       data: {
@@ -81,7 +110,7 @@ describe('App screen navigation', () => {
     }));
   });
 
-  it('opens Finding Journey and resets its count prompt after leaving', async () => {
+  it('resumes the active Finding Journey after leaving the screen', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
     const { getByRole, getByText, getByLabelText, queryByLabelText } = await render(<App />);
 
@@ -96,7 +125,7 @@ describe('App screen navigation', () => {
     await fireEvent.press(getByRole('button', { name: 'Home' }));
     await fireEvent.press(getByRole('button', { name: 'Finding Journey' }));
 
-    expect(getByText('How many finds are in your journey?')).toBeTruthy();
-    expect(queryByLabelText('Find 3')).toBeNull();
+    expect(getByLabelText('Find 3')).toBeTruthy();
+    expect(queryByLabelText('Number of finds')).toBeNull();
   }, 15000);
 });

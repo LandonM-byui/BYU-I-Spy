@@ -12,6 +12,9 @@ import { signInWithEmailAndPassword } from './src/data/SupabaseSignIn';
 import { supabase } from './src/data/supabase';
 import { captureDailyFindPhoto } from './src/services/captureDailyFindPhoto';
 import { DailyFindPhotoStore } from './src/services/DailyFindPhotoStore';
+import { FindingJourneyService } from './src/services/FindingJourneyService';
+import { SupabaseFindingJourneyLandmarks } from './src/data/SupabaseFindingJourneyLandmarks';
+import { LocalFindingJourneyRepository } from './src/data/LocalFindingJourneyRepository';
 import FindingJourneyScreen from './src/screens/FindingJourneyScreen';
 import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import LogbookScreen from './src/screens/LogbookScreen';
@@ -19,6 +22,10 @@ import LogbookScreen from './src/screens/LogbookScreen';
 const dailyFindCamera = new ExpoDailyFindCamera();
 const dailyFindPhotoStore = new DailyFindPhotoStore();
 const dailyChallengeFunctions = new SupabaseDailyChallengeFunctions(supabase);
+const findingJourneyService = new FindingJourneyService({
+  landmarks: new SupabaseFindingJourneyLandmarks(supabase),
+  journeys: new LocalFindingJourneyRepository(),
+});
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState<
@@ -97,6 +104,8 @@ export default function App() {
         />
       ) : currentScreen === 'finding-journey' ? (
         <FindingJourneyScreen
+          journeyService={findingJourneyService}
+          onOpenCamera={() => captureDailyFindPhoto(dailyFindCamera)}
           onNavigateHome={() => setCurrentScreen('landing')}
           onNavigateProfile={() => setCurrentScreen('profile')}
           onNavigateLeaderboard={() => setCurrentScreen('leaderboard')}

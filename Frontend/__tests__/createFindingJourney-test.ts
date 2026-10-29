@@ -12,4 +12,8 @@ describe('createFindingJourney', () => {
       expect(() => createFindingJourney(count)).toThrow(InvalidFindCountError);
     },
   );
+
+  it('rejects journeys longer than five finds', () => {
+    expect(() => createFindingJourney(6)).toThrow(InvalidFindCountError);
+  });
 });
