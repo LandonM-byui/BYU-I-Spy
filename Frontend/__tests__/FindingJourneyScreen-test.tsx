@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import FindingJourneyScreen from '../src/screens/FindingJourneyScreen';
 import { FindingJourney } from '../src/domain/FindingJourney';
 
@@ -18,6 +18,10 @@ const buildJourney = (count: number): FindingJourney => ({
 });
 
 describe('FindingJourneyScreen', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it('prompts for the number of finds when opened', async () => {
     const journeyService = { resume: jest.fn().mockResolvedValue(null), start: jest.fn(), completeCurrentFind: jest.fn(), clear: jest.fn() };
     const { getByText, getByLabelText, getByRole } = await render(<FindingJourneyScreen journeyService={journeyService} onOpenCamera={jest.fn()} />);
@@ -34,14 +38,14 @@ describe('FindingJourneyScreen', () => {
       completeCurrentFind: jest.fn(),
       clear: jest.fn(),
     };
-    const { getByLabelText, getByRole, queryByText } = await render(<FindingJourneyScreen journeyService={journeyService} onOpenCamera={jest.fn()} />);
+    const { getByLabelText, getByRole, queryByText, findByLabelText } = await render(<FindingJourneyScreen journeyService={journeyService} onOpenCamera={jest.fn()} />);
 
     await fireEvent.changeText(getByLabelText('Number of finds'), '3');
     await fireEvent.press(getByRole('button', { name: 'Create Journey' }));
 
-    expect(getByLabelText('Find 1')).toBeTruthy();
-    expect(getByLabelText('Find 2')).toBeTruthy();
-    expect(getByLabelText('Find 3')).toBeTruthy();
+    expect(await findByLabelText('Find 1')).toBeTruthy();
+    expect(await findByLabelText('Find 2')).toBeTruthy();
+    expect(await findByLabelText('Find 3')).toBeTruthy();
     expect(queryByText('How many finds are in your journey?')).toBeNull();
   });
 
@@ -155,5 +159,60 @@ describe('FindingJourneyScreen', () => {
     await fireEvent.press(await findByRole('button', { name: 'Open camera' }));
 
     expect((await findByRole('button', { name: 'Find 2' })).props.accessibilityState.disabled).toBe(false);
+  });
+
+  it('counts down from the saved deadline after starting a journey', async () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(1_000));
+    const journey = { ...buildJourney(1), startedAt: 1_000, expiresAt: 10_000 };
+    const journeyService = {
+      resume: jest.fn().mockResolvedValue(null),
+      start: jest.fn().mockResolvedValue(journey),
+      completeCurrentFind: jest.fn(),
+      clear: jest.fn(),
+    };
+    const { getByLabelText, getByRole, findByText, getByText } = await render(
+      <FindingJourneyScreen journeyService={journeyService} onOpenCamera={jest.fn()} />,
+    );
+
+    await fireEvent.changeText(getByLabelText('Number of finds'), '1');
+    await fireEvent.press(getByRole('button', { name: 'Create Journey' }));
+    expect(await findByText('Time remaining: 00:00:09')).toBeTruthy();
+
+    await act(async () => { jest.advanceTimersByTime(1_000); });
+
+    expect(getByText('Time remaining: 00:00:08')).toBeTruthy();
+    jest.useRealTimers();
+  });
+
+  it('shows the timeout summary as soon as the saved deadline is reached', async () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(1_000));
+    const activeJourney = { ...buildJourney(1), startedAt: 1_000, expiresAt: 3_000 };
+    const timedOutJourney = { ...activeJourney, status: 'timed-out' as const };
+    let started = false;
+    const journeyService = {
+      resume: jest.fn().mockImplementation(async () => {
+        if (!started) return null;
+        return Date.now() >= activeJourney.expiresAt ? timedOutJourney : activeJourney;
+      }),
+      start: jest.fn().mockImplementation(async () => {
+        started = true;
+        return activeJourney;
+      }),
+      completeCurrentFind: jest.fn(),
+      clear: jest.fn(),
+    };
+    const { getByLabelText, getByRole, findByText } = await render(
+      <FindingJourneyScreen journeyService={journeyService} onOpenCamera={jest.fn()} />,
+    );
+
+    await fireEvent.changeText(getByLabelText('Number of finds'), '1');
+    await fireEvent.press(getByRole('button', { name: 'Create Journey' }));
+    await act(async () => { jest.advanceTimersByTime(2_000); });
+
+    expect(await findByText('Time is up!')).toBeTruthy();
+    expect(await findByText('You earned 0 points.')).toBeTruthy();
+    jest.useRealTimers();
   });
 });

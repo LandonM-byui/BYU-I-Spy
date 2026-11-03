@@ -430,3 +430,6 @@ verify_jwt = true
 
 [functions.check-daily-challenge]
 verify_jwt = true
+
+[functions.get-landmarks]
+verify_jwt = true

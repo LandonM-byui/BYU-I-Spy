@@ -21,6 +21,7 @@ describe('FindingJourneyService', () => {
       landmarks: { loadAll: jest.fn().mockResolvedValue(landmarks) },
       journeys: repository,
       now: () => 1_000,
+      random: () => 0.999,
     });
 
     const journey = await service.start(2);
@@ -42,6 +43,7 @@ describe('FindingJourneyService', () => {
       landmarks: { loadAll: jest.fn().mockResolvedValue(landmarks) },
       journeys: repository,
       now: () => 1_000,
+      random: () => 0.999,
     });
     await service.start(2);
 
@@ -57,6 +59,7 @@ describe('FindingJourneyService', () => {
       landmarks: { loadAll: jest.fn().mockResolvedValue(landmarks) },
       journeys: new MemoryJourneyRepository(),
       now: () => 1_000,
+      random: () => 0.999,
     });
     await service.start(2);
 
@@ -72,6 +75,7 @@ describe('FindingJourneyService', () => {
       landmarks: { loadAll: jest.fn().mockResolvedValue(landmarks) },
       journeys: repository,
       now: () => now,
+      random: () => 0.999,
     });
     await service.start(2);
     await service.completeCurrentFind({ latitude: 43, longitude: -111 });

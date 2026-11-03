@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { FindingJourney, FindingJourneyLandmark } from '../domain/FindingJourney';
 import { DailyFindPhotoResult } from '../domain/DailyFindCamera';
@@ -29,29 +29,48 @@ export default function FindingJourneyScreen({
   const [countError, setCountError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [isWorking, setIsWorking] = useState(false);
+  const hasStartedJourneyAction = useRef(false);
 
   useEffect(() => {
     let active = true;
-    const refreshJourney = () => {
-      void journeyService.resume().then((savedJourney) => {
-        if (!active) return;
-        setJourney(savedJourney);
-        if (savedJourney?.status === 'active') {
-          setSecondsRemaining(Math.max(0, Math.ceil((savedJourney.expiresAt - Date.now()) / 1_000)));
-        }
-      }).catch(() => {
-        if (active) setActionError('Could not load your saved finding journey.');
-      });
-    };
-    refreshJourney();
-    const interval = setInterval(refreshJourney, 1_000);
+    void journeyService.resume().then((savedJourney) => {
+      if (!active || hasStartedJourneyAction.current) return;
+      setJourney(savedJourney);
+      if (savedJourney?.status === 'active') {
+        setSecondsRemaining(Math.max(0, Math.ceil((savedJourney.expiresAt - Date.now()) / 1_000)));
+      }
+    }).catch(() => {
+      if (active) setActionError('Could not load your saved finding journey.');
+    });
     return () => {
       active = false;
-      clearInterval(interval);
     };
   }, [journeyService]);
 
+  useEffect(() => {
+    if (journey?.status !== 'active') return;
+
+    let timeoutCheckStarted = false;
+    const updateCountdown = () => {
+      const remaining = Math.max(0, Math.ceil((journey.expiresAt - Date.now()) / 1_000));
+      setSecondsRemaining(remaining);
+      if (remaining === 0 && !timeoutCheckStarted) {
+        timeoutCheckStarted = true;
+        void journeyService.resume().then((expiredJourney) => {
+          if (expiredJourney) setJourney(expiredJourney);
+        }).catch(() => {
+          setActionError('Could not update the expired finding journey.');
+        });
+      }
+    };
+
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 1_000);
+    return () => clearInterval(interval);
+  }, [journey?.status, journey?.expiresAt, journeyService]);
+
   const startJourney = async () => {
+    hasStartedJourneyAction.current = true;
     try {
       const count = Number(countInput);
       setIsWorking(true);
@@ -97,6 +116,7 @@ export default function FindingJourneyScreen({
 
   const returnToLanding = async () => {
     await journeyService.clear();
+    hasStartedJourneyAction.current = false;
     setJourney(null);
     setSelectedFind(null);
     onNavigateHome?.();
