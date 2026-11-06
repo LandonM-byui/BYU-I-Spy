@@ -7,6 +7,7 @@ export type FindingJourneyLandmark = {
 };
 
 export type FindingJourney = {
+  journeyId: string;
   finds: FindingJourneyLandmark[];
   startedAt: number;
   expiresAt: number;
@@ -23,4 +24,19 @@ export interface FindingJourneyRepository {
 
 export interface FindingJourneyLandmarkSource {
   loadAll(): Promise<FindingJourneyLandmark[]>;
+}
+
+export type FindingJourneyAwardRequest = {
+  journeyId: string;
+  landmarkLocationId: number;
+  coordinates: { latitude: number; longitude: number };
+};
+
+export type FindingJourneyAwardResult = {
+  awarded: boolean;
+  points: number;
+};
+
+export interface FindingJourneyAwarder {
+  award(request: FindingJourneyAwardRequest): Promise<FindingJourneyAwardResult>;
 }

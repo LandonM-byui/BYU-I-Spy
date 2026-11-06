@@ -1,10 +1,14 @@
-import { FindingJourney, FindingJourneyLandmarkSource, FindingJourneyRepository } from '../domain/FindingJourney';
+import {
+  FindingJourney,
+  FindingJourneyLandmarkSource,
+  FindingJourneyRepository,
+} from '../domain/FindingJourney';
+import type { FindingJourneyAwarder } from '../domain/FindingJourney';
 import { createFindingJourney } from './createFindingJourney';
 
 const JOURNEY_MINUTES_PER_FIND = 30;
 const MINUTES_PER_SECOND = 60;
 const MILLISECONDS_PER_SECOND = 1_000;
-const POINTS_PER_FIND = 100;
 const VERIFICATION_RADIUS_METERS = 10;
 
 type Coordinates = { latitude: number; longitude: number };
@@ -12,6 +16,7 @@ type Coordinates = { latitude: number; longitude: number };
 type FindingJourneyServiceDependencies = {
   landmarks: FindingJourneyLandmarkSource;
   journeys: FindingJourneyRepository;
+  awards: FindingJourneyAwarder;
   now?: () => number;
   random?: () => number;
 };
@@ -41,6 +46,7 @@ export class FindingJourneyService {
 
     const startedAt = this.now();
     const journey: FindingJourney = {
+      journeyId: `${startedAt.toString(36)}-${Math.floor(this.random() * Number.MAX_SAFE_INTEGER).toString(36)}`,
       finds,
       startedAt,
       expiresAt: startedAt + findCount * JOURNEY_MINUTES_PER_FIND * MINUTES_PER_SECOND * MILLISECONDS_PER_SECOND,
@@ -53,7 +59,11 @@ export class FindingJourneyService {
   }
 
   async resume(): Promise<FindingJourney | null> {
-    const journey = await this.dependencies.journeys.load();
+    let journey = await this.dependencies.journeys.load();
+    if (journey && !journey.journeyId) {
+      journey = { ...journey, journeyId: `legacy-${journey.startedAt.toString(36)}` };
+      await this.dependencies.journeys.save(journey);
+    }
     if (journey?.status === 'active' && this.now() >= journey.expiresAt) {
       const timedOut = { ...journey, status: 'timed-out' as const };
       await this.dependencies.journeys.save(timedOut);
@@ -76,11 +86,17 @@ export class FindingJourneyService {
       throw new Error('Move within 10 meters of this find to complete it.');
     }
 
+    const award = await this.dependencies.awards.award({
+      journeyId: journey.journeyId,
+      landmarkLocationId: currentFind.id,
+      coordinates,
+    });
+
     const completedFindIds = [...journey.completedFindIds, currentFind.id];
     const updated: FindingJourney = {
       ...journey,
       completedFindIds,
-      points: journey.points + POINTS_PER_FIND,
+      points: journey.points + award.points,
       status: completedFindIds.length === journey.finds.length ? 'completed' : 'active',
     };
     await this.dependencies.journeys.save(updated);

@@ -3,6 +3,7 @@ import { LocalFindingJourneyRepository } from '../src/data/LocalFindingJourneyRe
 
 describe('LocalFindingJourneyRepository', () => {
   const journey: FindingJourney = {
+    journeyId: 'journey-1',
     finds: [{ id: 1, name: 'Library', photoUrl: 'photo.jpg', latitude: 43, longitude: -111 }],
     startedAt: 1_000,
     expiresAt: 1_801_000,

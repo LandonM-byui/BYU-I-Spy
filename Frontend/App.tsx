@@ -14,6 +14,7 @@ import { captureDailyFindPhoto } from './src/services/captureDailyFindPhoto';
 import { DailyFindPhotoStore } from './src/services/DailyFindPhotoStore';
 import { FindingJourneyService } from './src/services/FindingJourneyService';
 import { SupabaseFindingJourneyLandmarks } from './src/data/SupabaseFindingJourneyLandmarks';
+import { SupabaseFindingJourneyAwarder } from './src/data/SupabaseFindingJourneyAwarder';
 import { LocalFindingJourneyRepository } from './src/data/LocalFindingJourneyRepository';
 import FindingJourneyScreen from './src/screens/FindingJourneyScreen';
 import LeaderboardScreen from './src/screens/LeaderboardScreen';
@@ -25,6 +26,7 @@ const dailyChallengeFunctions = new SupabaseDailyChallengeFunctions(supabase);
 const findingJourneyService = new FindingJourneyService({
   landmarks: new SupabaseFindingJourneyLandmarks(supabase),
   journeys: new LocalFindingJourneyRepository(),
+  awards: new SupabaseFindingJourneyAwarder(supabase),
 });
 
 export default function App() {

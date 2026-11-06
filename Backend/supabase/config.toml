@@ -433,3 +433,9 @@ verify_jwt = true
 
 [functions.get-landmarks]
 verify_jwt = true
+
+[functions.create-daily-challenge]
+verify_jwt = false
+
+[functions.award-finding-journey]
+verify_jwt = true

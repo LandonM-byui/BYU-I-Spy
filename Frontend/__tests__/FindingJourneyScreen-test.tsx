@@ -3,6 +3,7 @@ import FindingJourneyScreen from '../src/screens/FindingJourneyScreen';
 import { FindingJourney } from '../src/domain/FindingJourney';
 
 const buildJourney = (count: number): FindingJourney => ({
+  journeyId: 'journey-1',
   finds: Array.from({ length: count }, (_, index) => ({
     id: index + 1,
     name: `Find place ${index + 1}`,
@@ -61,6 +62,7 @@ describe('FindingJourneyScreen', () => {
 
   it('keeps later finds disabled until the current find is completed', async () => {
     const journey: FindingJourney = {
+      journeyId: 'journey-1',
       finds: [
         { id: 1, name: 'Library', photoUrl: null, latitude: 43, longitude: -111 },
         { id: 2, name: 'Garden', photoUrl: null, latitude: 43, longitude: -111 },
