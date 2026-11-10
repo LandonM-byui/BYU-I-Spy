@@ -1,21 +1,45 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import NavigationBar from '../components/NavigationBar';
+import type { WeeklyLeaderboardReader, WeeklyLeaderboardRow } from '../domain/WeeklyLeaderboard';
 
 type LeaderboardScreenProps = {
+  leaderboardReader: WeeklyLeaderboardReader;
   onNavigateHome?: () => void;
   onNavigateProfile?: () => void;
   onNavigateLeaderboard?: () => void;
   onNavigateLogbook?: () => void;
 };
 
-const ranks = [1, 2, 3, 4, 5, 6];
-
 export default function LeaderboardScreen({
+  leaderboardReader,
   onNavigateHome,
   onNavigateProfile,
   onNavigateLeaderboard,
   onNavigateLogbook,
 }: LeaderboardScreenProps) {
+  const [rows, setRows] = useState<WeeklyLeaderboardRow[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+
+  const loadLeaderboard = async () => {
+    setIsLoading(true);
+    setHasError(false);
+    try {
+      setRows(await leaderboardReader.loadRows());
+    } catch {
+      setHasError(true);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadLeaderboard();
+    // The screen is unmounted on navigation away and loads again when reopened.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leaderboardReader]);
+
   return (
     <View style={styles.screen}>
       <Text style={styles.title}>Leaderboards</Text>
@@ -25,11 +49,24 @@ export default function LeaderboardScreen({
           <Text style={[styles.cell, styles.name]}>Name</Text>
           <Text style={[styles.cell, styles.points]}>Points</Text>
         </View>
-        {ranks.map((rank) => (
-          <View key={rank} style={styles.row}>
-            <Text style={[styles.cell, styles.rank]}>{rank}</Text>
-            <Text style={[styles.cell, styles.name]}>—</Text>
-            <Text style={[styles.cell, styles.points]}>—</Text>
+        {isLoading ? (
+          <Text accessibilityRole="progressbar" style={styles.message}>Loading leaderboard...</Text>
+        ) : hasError ? (
+          <View style={styles.errorContainer}>
+            <Text accessibilityRole="alert" style={styles.message}>Could not load the leaderboard.</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void loadLeaderboard()}
+              style={styles.retryButton}
+            >
+              <Text style={styles.retryText}>Retry</Text>
+            </Pressable>
+          </View>
+        ) : rows.map((row, index) => (
+          <View key={`${row.rank}-${index}`} style={styles.row}>
+            <Text style={[styles.cell, styles.rank]}>{row.rank}</Text>
+            <Text style={[styles.cell, styles.name]}>{row.displayName}</Text>
+            <Text style={[styles.cell, styles.points]}>{row.weeklyPoints}</Text>
           </View>
         ))}
       </View>
@@ -96,6 +133,28 @@ const styles = StyleSheet.create({
   points: {
     width: '28%',
     textAlign: 'center',
+  },
+  message: {
+    padding: 20,
+    color: '#333333',
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  errorContainer: {
+    alignItems: 'center',
+  },
+  retryButton: {
+    marginHorizontal: 20,
+    marginBottom: 16,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 6,
+    backgroundColor: '#444444',
+  },
+  retryText: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '600',
   },
   bottomNavigation: {
     marginTop: 16,

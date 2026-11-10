@@ -439,3 +439,6 @@ verify_jwt = false
 
 [functions.award-finding-journey]
 verify_jwt = true
+
+[functions.get-weekly-leaderboard]
+verify_jwt = true

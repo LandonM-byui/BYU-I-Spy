@@ -19,6 +19,8 @@ import { LocalFindingJourneyRepository } from './src/data/LocalFindingJourneyRep
 import FindingJourneyScreen from './src/screens/FindingJourneyScreen';
 import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import LogbookScreen from './src/screens/LogbookScreen';
+import { SupabaseWeeklyLeaderboardFunctions } from './src/data/SupabaseWeeklyLeaderboardFunctions';
+import { WeeklyLeaderboardService } from './src/services/WeeklyLeaderboardService';
 
 const dailyFindCamera = new ExpoDailyFindCamera();
 const dailyFindPhotoStore = new DailyFindPhotoStore();
@@ -28,6 +30,9 @@ const findingJourneyService = new FindingJourneyService({
   journeys: new LocalFindingJourneyRepository(),
   awards: new SupabaseFindingJourneyAwarder(supabase),
 });
+const weeklyLeaderboardService = new WeeklyLeaderboardService(
+  new SupabaseWeeklyLeaderboardFunctions(supabase),
+);
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState<
@@ -61,6 +66,7 @@ export default function App() {
         <HomeScreen onSignIn={handleSignIn} errorMessage={signInError} isSigningIn={isSigningIn} />
       ) : currentScreen === 'leaderboard' ? (
         <LeaderboardScreen
+          leaderboardReader={weeklyLeaderboardService}
           onNavigateHome={() => setCurrentScreen('landing')}
           onNavigateProfile={() => setCurrentScreen('profile')}
           onNavigateLeaderboard={() => setCurrentScreen('leaderboard')}
