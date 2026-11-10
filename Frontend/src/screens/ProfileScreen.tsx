@@ -1,32 +1,90 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import NavigationBar from '../components/NavigationBar';
+import type { CurrentProfileReader, UserProfile } from '../domain/UserProfile';
 
 type ProfileScreenProps = {
+  profileReader: CurrentProfileReader;
   onNavigateHome?: () => void;
   onNavigateProfile?: () => void;
   onNavigateLeaderboard?: () => void;
   onNavigateLogbook?: () => void;
 };
 
-export default function ProfileScreen({ onNavigateHome, onNavigateProfile, onNavigateLeaderboard, onNavigateLogbook }: ProfileScreenProps) {
+export default function ProfileScreen({
+  profileReader,
+  onNavigateHome,
+  onNavigateProfile,
+  onNavigateLeaderboard,
+  onNavigateLogbook,
+}: ProfileScreenProps) {
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+
+  const loadProfile = async () => {
+    setIsLoading(true);
+    setHasError(false);
+    try {
+      const currentProfile = await profileReader.loadCurrentProfile();
+      if (!currentProfile) {
+        setHasError(true);
+        return;
+      }
+      setProfile(currentProfile);
+    } catch {
+      setHasError(true);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadProfile();
+    // App unmounts this screen when navigating away, so reopening fetches fresh profile values.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profileReader]);
+
   return (
     <View style={styles.screen}>
       <View style={styles.profileCard}>
-        <View accessibilityLabel="Profile picture placeholder" style={styles.avatar}>
-          <View style={styles.avatarHead} />
-          <View style={styles.avatarBody} />
-        </View>
+        {isLoading ? (
+          <Text accessibilityRole="progressbar" style={styles.message}>Loading profile...</Text>
+        ) : hasError || !profile ? (
+          <View style={styles.errorContainer}>
+            <Text accessibilityRole="alert" style={styles.message}>Could not load your profile.</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void loadProfile()}
+              style={styles.retryButton}
+            >
+              <Text style={styles.retryText}>Retry</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <>
+            <View accessibilityLabel="Profile picture placeholder" style={styles.avatar}>
+              <View style={styles.avatarHead} />
+              <View style={styles.avatarBody} />
+            </View>
 
-        <View style={styles.details}>
-          <Text style={styles.username}>Username</Text>
-          <Text style={styles.stat}>Current Points: —</Text>
-          <Text style={styles.stat}>Overall Score: —</Text>
-          <Text style={styles.found}>Total Found: — / —</Text>
-        </View>
+            <View style={styles.details}>
+              <Text style={styles.displayName}>{profile.displayName}</Text>
+              <Text style={styles.handle}>{profile.username}</Text>
+              <Text style={styles.stat}>Current Points: {profile.weeklyPoints}</Text>
+              <Text style={styles.stat}>Overall Score: {profile.allTimePoints}</Text>
+            </View>
+          </>
+        )}
       </View>
 
       <View style={styles.bottomNavigation}>
-        <NavigationBar onNavigateHome={onNavigateHome} onNavigateProfile={onNavigateProfile} onNavigateLeaderboard={onNavigateLeaderboard} onNavigateLogbook={onNavigateLogbook} />
+        <NavigationBar
+          onNavigateHome={onNavigateHome}
+          onNavigateProfile={onNavigateProfile}
+          onNavigateLeaderboard={onNavigateLeaderboard}
+          onNavigateLogbook={onNavigateLogbook}
+        />
       </View>
     </View>
   );
@@ -81,19 +139,43 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 12,
   },
-  username: {
+  displayName: {
     color: '#333333',
     fontSize: 20,
     fontWeight: '600',
+  },
+  handle: {
+    marginTop: -8,
+    color: '#555555',
+    fontSize: 15,
   },
   stat: {
     color: '#444444',
     fontSize: 16,
   },
-  found: {
-    marginTop: 6,
+  message: {
+    flex: 1,
+    padding: 20,
     color: '#333333',
-    fontSize: 18,
+    fontSize: 16,
+    textAlign: 'center',
+    textAlignVertical: 'center',
+  },
+  errorContainer: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  retryButton: {
+    marginHorizontal: 20,
+    marginBottom: 16,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 6,
+    backgroundColor: '#444444',
+  },
+  retryText: {
+    color: '#ffffff',
+    fontSize: 16,
     fontWeight: '600',
   },
   bottomNavigation: {

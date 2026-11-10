@@ -24,16 +24,25 @@ jest.mock('../src/data/supabase', () => ({
   })(),
   supabase: {
     functions: { invoke: jest.fn() },
-    auth: { signInWithPassword: jest.fn() },
-    from: jest.fn(() => ({
-      select: jest.fn().mockResolvedValue({
-        data: [
-          { landmark_location_id: 1, name: 'Library', photo_path: 'library.jpg', latitude: 43, longitude: -111 },
-          { landmark_location_id: 2, name: 'Garden', photo_path: 'garden.jpg', latitude: 43, longitude: -111 },
-          { landmark_location_id: 3, name: 'Museum', photo_path: 'museum.jpg', latitude: 43, longitude: -111 },
-        ],
-        error: null,
-      }),
+    auth: { signInWithPassword: jest.fn(), getUser: jest.fn() },
+    from: jest.fn((table: string) => ({
+      select: jest.fn((columns: string) => table === 'profile'
+        ? {
+          eq: jest.fn(() => ({
+            maybeSingle: jest.fn().mockResolvedValue({
+              data: { display_name: 'Ada Lovelace', username: 'ada', weekly_points: 250, all_time_points: 1_250 },
+              error: null,
+            }),
+          })),
+        }
+        : Promise.resolve({
+          data: [
+            { landmark_location_id: 1, name: 'Library', photo_path: 'library.jpg', latitude: 43, longitude: -111 },
+            { landmark_location_id: 2, name: 'Garden', photo_path: 'garden.jpg', latitude: 43, longitude: -111 },
+            { landmark_location_id: 3, name: 'Museum', photo_path: 'museum.jpg', latitude: 43, longitude: -111 },
+          ],
+          error: null,
+        })),
     })),
     storage: { from: jest.fn(() => ({ createSignedUrl: jest.fn(async (path: string) => ({ data: { signedUrl: path }, error: null })) })) },
   },
@@ -49,6 +58,7 @@ describe('App screen navigation', () => {
   beforeEach(() => {
     localStorage.removeItem('byu-i-spy.finding-journey');
     jest.mocked(supabase.auth.signInWithPassword).mockResolvedValue({ data: { session: {} }, error: null } as never);
+    jest.mocked(supabase.auth.getUser).mockResolvedValue({ data: { user: { id: 'profile-1' } }, error: null } as never);
     jest.mocked(supabase.functions.invoke).mockResolvedValue({
       data: {
         challenge: { challenge_id: 'challenge-1', title: 'Picture of thing', instructions: 'Find this', photo_url: 'https://example.com/item.jpg' },
@@ -68,7 +78,7 @@ describe('App screen navigation', () => {
     expect(supabase.auth.signInWithPassword).toHaveBeenCalledWith({ email: 'user@example.com', password: 'secret' });
   });
 
-  it('opens Profile from the profile menu item and returns to Landing from Home', async () => {
+  it('loads fresh profile data each time the profile screen opens', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
     const { getByRole, getByText, getByLabelText } = await render(<App />);
 
@@ -76,10 +86,16 @@ describe('App screen navigation', () => {
     await fireEvent.changeText(getByLabelText('Password'), 'secret');
     await fireEvent.press(getByRole('button', { name: 'Log In' }));
     await fireEvent.press(getByRole('button', { name: 'Profile' }));
-    expect(getByText('Current Points: —')).toBeTruthy();
+    expect(await getByText('Ada Lovelace')).toBeTruthy();
+    expect(getByText('ada')).toBeTruthy();
+    expect(getByText('Current Points: 250')).toBeTruthy();
+    expect(getByText('Overall Score: 1250')).toBeTruthy();
+    expect(supabase.auth.getUser).toHaveBeenCalledTimes(1);
 
     await fireEvent.press(getByRole('button', { name: 'Home' }));
     expect(getByRole('button', { name: 'Daily Find' })).toBeTruthy();
+    await fireEvent.press(getByRole('button', { name: 'Profile' }));
+    await waitFor(() => expect(supabase.auth.getUser).toHaveBeenCalledTimes(2));
   });
 
   it('opens Daily Find from the Landing Screen', async () => {
