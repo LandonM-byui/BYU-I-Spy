@@ -27,6 +27,7 @@ import { ProfileService } from './src/services/ProfileService';
 const dailyFindCamera = new ExpoDailyFindCamera();
 const dailyFindPhotoStore = new DailyFindPhotoStore();
 const dailyChallengeFunctions = new SupabaseDailyChallengeFunctions(supabase);
+const foundLocations = new SupabaseFoundLocations(supabase);
 const findingJourneyService = new FindingJourneyService({
   landmarks: new SupabaseFindingJourneyLandmarks(supabase),
   journeys: new LocalFindingJourneyRepository(),
@@ -81,6 +82,7 @@ export default function App() {
           onNavigateProfile={() => setCurrentScreen('profile')}
           onNavigateLeaderboard={() => setCurrentScreen('leaderboard')}
           onNavigateLogbook={() => setCurrentScreen('logbook')}
+          loadFoundLocations={() => foundLocations.load()}
         />
       ) : currentScreen === 'profile' ? (
         <ProfileScreen
