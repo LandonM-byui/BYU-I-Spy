@@ -19,10 +19,12 @@ import { LocalFindingJourneyRepository } from './src/data/LocalFindingJourneyRep
 import FindingJourneyScreen from './src/screens/FindingJourneyScreen';
 import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import LogbookScreen from './src/screens/LogbookScreen';
+import { SupabaseFoundLocations } from './src/data/SupabaseFoundLocations';
 
 const dailyFindCamera = new ExpoDailyFindCamera();
 const dailyFindPhotoStore = new DailyFindPhotoStore();
 const dailyChallengeFunctions = new SupabaseDailyChallengeFunctions(supabase);
+const foundLocations = new SupabaseFoundLocations(supabase);
 const findingJourneyService = new FindingJourneyService({
   landmarks: new SupabaseFindingJourneyLandmarks(supabase),
   journeys: new LocalFindingJourneyRepository(),
@@ -72,6 +74,7 @@ export default function App() {
           onNavigateProfile={() => setCurrentScreen('profile')}
           onNavigateLeaderboard={() => setCurrentScreen('leaderboard')}
           onNavigateLogbook={() => setCurrentScreen('logbook')}
+          loadFoundLocations={() => foundLocations.load()}
         />
       ) : currentScreen === 'profile' ? (
         <ProfileScreen
