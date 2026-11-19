@@ -18,6 +18,18 @@ describe('Logbook screen', () => {
     expect(getByRole('button', { name: 'Book' })).toBeTruthy();
   });
 
+  it('renders the student services scroll list without a missing key warning', async () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const { getByPlaceholderText } = await render(<LogbookScreen />);
+    await fireEvent.changeText(getByPlaceholderText('Search student services'), 'no matching service');
+
+    const warnings = consoleError.mock.calls.flat().join(' ');
+    consoleError.mockRestore();
+
+    expect(warnings).not.toContain('Each child in a list should have a unique');
+  });
+
   it('shows the locations tab content when selected', async () => {
     const loadFoundLocations = jest.fn().mockResolvedValue([
       { id: 1, name: 'Library', description: 'Main library', photoUrl: 'https://example.com/library.jpg' },

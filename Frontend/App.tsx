@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import * as NavigationBar from 'expo-navigation-bar';
 import HomeScreen from './src/screens/HomeScreen';
@@ -19,6 +19,7 @@ import { LocalFindingJourneyRepository } from './src/data/LocalFindingJourneyRep
 import FindingJourneyScreen from './src/screens/FindingJourneyScreen';
 import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import LogbookScreen from './src/screens/LogbookScreen';
+import { SupabaseFoundLocations } from './src/data/SupabaseFoundLocations';
 import { SupabaseWeeklyLeaderboardFunctions } from './src/data/SupabaseWeeklyLeaderboardFunctions';
 import { WeeklyLeaderboardService } from './src/services/WeeklyLeaderboardService';
 import { SupabaseUserProfileRepository } from './src/data/SupabaseUserProfileRepository';
@@ -44,6 +45,7 @@ export default function App() {
   >('login');
   const [signInError, setSignInError] = useState<string | null>(null);
   const [isSigningIn, setIsSigningIn] = useState(false);
+  const loadFoundLocations = useCallback(() => foundLocations.load(), []);
 
   const handleSignIn = async (email: string, password: string) => {
     setIsSigningIn(true);
@@ -82,7 +84,7 @@ export default function App() {
           onNavigateProfile={() => setCurrentScreen('profile')}
           onNavigateLeaderboard={() => setCurrentScreen('leaderboard')}
           onNavigateLogbook={() => setCurrentScreen('logbook')}
-          loadFoundLocations={() => foundLocations.load()}
+          loadFoundLocations={loadFoundLocations}
         />
       ) : currentScreen === 'profile' ? (
         <ProfileScreen

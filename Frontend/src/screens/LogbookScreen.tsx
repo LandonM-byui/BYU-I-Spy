@@ -49,8 +49,9 @@ export default function LogbookScreen({ onNavigateHome, onNavigateProfile, onNav
       </View>
       {activePage === 'services' ? <>
         <TextInput accessibilityLabel="Search student services" placeholder="Search student services" placeholderTextColor="#666666" value={searchText} onChangeText={setSearchText} style={styles.search} returnKeyType="search" clearButtonMode="while-editing" />
-        <ScrollView style={styles.entries} contentContainerStyle={styles.categoryList}>
-          {categories.length === 0 ? <Text style={styles.emptyMessage}>No student services match your search.</Text> : categories.map((category) => {
+        <ScrollView style={styles.entries}>
+          <View style={styles.categoryList}>
+            {categories.length === 0 ? <Text key="no-matching-services" style={styles.emptyMessage}>No student services match your search.</Text> : categories.map((category) => {
             const expanded = normalizedSearch.length > 0 || expandedCategories.includes(category.name);
             return <View key={category.name} style={styles.category}>
               <Pressable accessibilityRole="button" accessibilityLabel={category.name} accessibilityState={{ expanded }} onPress={() => toggleCategory(category.name)} style={styles.categoryHeader}>
@@ -61,17 +62,20 @@ export default function LogbookScreen({ onNavigateHome, onNavigateProfile, onNav
               </Pressable>)}
             </View>;
           })}
-          <Text style={styles.note}>Department names, availability, and URLs can change. Confirm current details and eligibility on the linked university pages.</Text>
+          <Text key="student-services-note" style={styles.note}>Department names, availability, and URLs can change. Confirm current details and eligibility on the linked university pages.</Text>
+          </View>
         </ScrollView>
-      </> : <ScrollView style={styles.entries} contentContainerStyle={styles.categoryList}>
-        {locationsLoading ? <Text style={styles.emptyMessage}>Loading your found locations…</Text>
-          : locationsError ? <Text style={styles.emptyMessage}>Could not load your found locations.</Text>
-            : foundLocations.length === 0 ? <Text style={styles.emptyMessage}>You have not found any locations yet.</Text>
+      </> : <ScrollView style={styles.entries}>
+        <View style={styles.categoryList}>
+          {locationsLoading ? <Text key="loading-locations" style={styles.emptyMessage}>Loading your found locations…</Text>
+            : locationsError ? <Text key="locations-error" style={styles.emptyMessage}>Could not load your found locations.</Text>
+              : foundLocations.length === 0 ? <Text key="no-found-locations" style={styles.emptyMessage}>You have not found any locations yet.</Text>
               : foundLocations.map((location) => <View key={location.id} style={styles.category}>
                 {location.photoUrl ? <Image accessibilityLabel={`${location.name} photo`} source={{ uri: location.photoUrl }} style={styles.locationPhoto} /> : null}
                 <Text style={styles.serviceName}>{location.name}</Text>
                 {location.description ? <Text style={styles.description}>{location.description}</Text> : null}
               </View>)}
+        </View>
       </ScrollView>}
       <View style={styles.bottomNavigation}><NavigationBar onNavigateHome={onNavigateHome} onNavigateProfile={onNavigateProfile} onNavigateLeaderboard={onNavigateLeaderboard} onNavigateLogbook={onNavigateLogbook} /></View>
     </View>

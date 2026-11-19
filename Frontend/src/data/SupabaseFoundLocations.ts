@@ -8,17 +8,24 @@ export type FoundLocation = {
 };
 
 export class SupabaseFoundLocations {
+  private pendingOrLoadedLocations?: Promise<FoundLocation[]>;
+
   constructor(private readonly client: Pick<SupabaseClient, 'functions'>) {}
 
-  async load(): Promise<FoundLocation[]> {
+  load(): Promise<FoundLocation[]> {
+    if (!this.pendingOrLoadedLocations) {
+      this.pendingOrLoadedLocations = this.fetchLocations().catch((error) => {
+        this.pendingOrLoadedLocations = undefined;
+        throw error;
+      });
+    }
+    return this.pendingOrLoadedLocations;
+  }
+
+  private async fetchLocations(): Promise<FoundLocation[]> {
     const { data, error } = await this.client.functions.invoke('get-landmarks');
     if (error) throw error;
-    return ((data?.landmarks ?? []) as Array<{
-      id: number;
-      name: string;
-      description: string | null;
-      photo_url: string | null;
-    }>).map((landmark) => ({
+    return ((data?.landmarks ?? []) as Array<{ id: number; name: string; description: string | null; photo_url: string | null }>).map((landmark) => ({
       id: landmark.id,
       name: landmark.name,
       description: landmark.description,

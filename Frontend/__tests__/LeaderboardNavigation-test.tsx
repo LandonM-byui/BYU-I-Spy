@@ -46,6 +46,8 @@ describe('Leaderboard navigation', () => {
 
     await fireEvent.press(getByRole('button', { name: 'Home' }));
     await fireEvent.press(getByRole('button', { name: 'Sign' }));
-    await waitFor(() => expect(supabase.functions.invoke).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(
+      jest.mocked(supabase.functions.invoke).mock.calls.filter(([name]) => name === 'get-weekly-leaderboard'),
+    ).toHaveLength(2));
   });
 });
