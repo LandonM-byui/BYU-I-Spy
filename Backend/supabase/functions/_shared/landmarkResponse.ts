@@ -1,6 +1,7 @@
 export const LANDMARK_PHOTO_URL_TTL_SECONDS = 7_200;
 
 export type LandmarkResponseRow = {
+  landmark_location_id: number;
   name: string;
   description: string | null;
   photo_path: string | null;
@@ -20,6 +21,7 @@ export interface LandmarkPhotoSigner {
 }
 
 export type LandmarkResponseItem = {
+  id: number;
   name: string;
   description: string | null;
   photo_url: string | null;
@@ -46,7 +48,8 @@ export async function buildLandmarkResponse(
     }
   }
 
-  return landmarks.map(({ name, description, photo_path }) => ({
+  return landmarks.map(({ landmark_location_id, name, description, photo_path }) => ({
+    id: landmark_location_id,
     name,
     description,
     photo_url: photo_path ? photoUrlsByPath.get(photo_path) ?? null : null,
