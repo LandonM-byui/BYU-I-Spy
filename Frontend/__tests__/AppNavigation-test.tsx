@@ -24,7 +24,7 @@ jest.mock('../src/data/supabase', () => ({
   })(),
   supabase: {
     functions: { invoke: jest.fn() },
-    auth: { signInWithPassword: jest.fn(), getUser: jest.fn() },
+    auth: { signInWithPassword: jest.fn(), signUp: jest.fn(), signOut: jest.fn(), getSession: jest.fn(), getUser: jest.fn() },
     from: jest.fn((table: string) => ({
       select: jest.fn((columns: string) => table === 'profile'
         ? {
@@ -56,8 +56,12 @@ jest.mock('../src/data/ExpoDailyFindCamera', () => ({
 
 describe('App screen navigation', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
+    const user = { id: 'profile-1', user_metadata: { username: 'ada', display_name: 'Ada Lovelace' } };
     localStorage.removeItem('byu-i-spy.finding-journey');
-    jest.mocked(supabase.auth.signInWithPassword).mockResolvedValue({ data: { session: {} }, error: null } as never);
+    jest.mocked(supabase.auth.getSession).mockResolvedValue({ data: { session: null }, error: null } as never);
+    jest.mocked(supabase.auth.signInWithPassword).mockResolvedValue({ data: { session: { user }, user }, error: null } as never);
+    jest.mocked(supabase.auth.signOut).mockResolvedValue({ error: null } as never);
     jest.mocked(supabase.auth.getUser).mockResolvedValue({ data: { user: { id: 'profile-1' } }, error: null } as never);
     jest.mocked(supabase.functions.invoke).mockResolvedValue({
       data: {
@@ -70,12 +74,40 @@ describe('App screen navigation', () => {
 
   it('signs in with email and password before showing the landing screen', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
-    const { getByRole, getByLabelText } = await render(<App />);
+    const { getByRole, getByLabelText, findByRole } = await render(<App />);
     await fireEvent.changeText(getByLabelText('Email'), 'user@example.com');
     await fireEvent.changeText(getByLabelText('Password'), 'secret');
     await fireEvent.press(getByRole('button', { name: 'Log In' }));
     expect(await getByRole('button', { name: 'Daily Find' })).toBeTruthy();
     expect(supabase.auth.signInWithPassword).toHaveBeenCalledWith({ email: 'user@example.com', password: 'secret' });
+  });
+
+  it('opens the landing screen when Supabase restores a persisted session', async () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
+    jest.mocked(supabase.auth.getSession).mockResolvedValue({
+      data: {
+        session: {
+          user: { id: 'profile-1', user_metadata: { username: 'ada', display_name: 'Ada Lovelace' } },
+        },
+      },
+      error: null,
+    } as never);
+
+    const { findByRole } = await render(<App />);
+    expect(await findByRole('button', { name: 'Daily Find' })).toBeTruthy();
+  });
+
+  it('signs out from the profile screen and returns to the login form', async () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
+    const { getByRole, getByLabelText, findByRole } = await render(<App />);
+    await fireEvent.changeText(getByLabelText('Email'), 'user@example.com');
+    await fireEvent.changeText(getByLabelText('Password'), 'secret');
+    await fireEvent.press(getByRole('button', { name: 'Log In' }));
+    await fireEvent.press(getByRole('button', { name: 'Profile' }));
+    await fireEvent.press(getByRole('button', { name: 'Log Out' }));
+
+    expect(await findByRole('button', { name: 'Log In' })).toBeTruthy();
+    expect(supabase.auth.signOut).toHaveBeenCalledTimes(1);
   });
 
   it('loads fresh profile data each time the profile screen opens', async () => {

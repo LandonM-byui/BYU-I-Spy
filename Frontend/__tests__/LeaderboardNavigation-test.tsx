@@ -3,7 +3,13 @@ import { Platform } from 'react-native';
 import App from '../App';
 import { supabase } from '../src/data/supabase';
 
-jest.mock('../src/data/supabase', () => ({ supabase: { auth: { signInWithPassword: jest.fn() }, functions: { invoke: jest.fn() } } }));
+jest.mock('../src/data/supabase', () => ({
+  supabase: {
+    auth: { signInWithPassword: jest.fn(), getSession: jest.fn() },
+    from: jest.fn(() => ({ select: jest.fn(() => ({ eq: jest.fn(() => ({ maybeSingle: jest.fn().mockResolvedValue({ data: { profile_id: 'profile-1' }, error: null }) })) })) })),
+    functions: { invoke: jest.fn() },
+  },
+}));
 
 jest.mock('expo-navigation-bar', () => ({
   setVisibilityAsync: jest.fn(),
@@ -11,7 +17,9 @@ jest.mock('expo-navigation-bar', () => ({
 
 describe('Leaderboard navigation', () => {
   beforeEach(() => {
-    jest.mocked(supabase.auth.signInWithPassword).mockResolvedValue({ data: { session: {} }, error: null } as never);
+    const user = { id: 'profile-1', user_metadata: { username: 'ada', display_name: 'Ada Lovelace' } };
+    jest.mocked(supabase.auth.getSession).mockResolvedValue({ data: { session: null }, error: null } as never);
+    jest.mocked(supabase.auth.signInWithPassword).mockResolvedValue({ data: { session: { user }, user }, error: null } as never);
     jest.mocked(supabase.functions.invoke).mockClear();
   });
   it('opens Leaderboards when Sign is selected', async () => {

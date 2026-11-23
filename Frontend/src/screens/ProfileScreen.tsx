@@ -9,6 +9,8 @@ type ProfileScreenProps = {
   onNavigateProfile?: () => void;
   onNavigateLeaderboard?: () => void;
   onNavigateLogbook?: () => void;
+  onSignOut?: () => void;
+  isSigningOut?: boolean;
 };
 
 export default function ProfileScreen({
@@ -17,6 +19,8 @@ export default function ProfileScreen({
   onNavigateProfile,
   onNavigateLeaderboard,
   onNavigateLogbook,
+  onSignOut,
+  isSigningOut,
 }: ProfileScreenProps) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -77,6 +81,16 @@ export default function ProfileScreen({
           </>
         )}
       </View>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Log Out"
+        disabled={isSigningOut}
+        onPress={onSignOut}
+        style={styles.signOutButton}
+      >
+        <Text style={styles.signOutText}>{isSigningOut ? 'Logging Out…' : 'Log Out'}</Text>
+      </Pressable>
 
       <View style={styles.bottomNavigation}>
         <NavigationBar
@@ -181,5 +195,18 @@ const styles = StyleSheet.create({
   bottomNavigation: {
     marginTop: 'auto',
     marginHorizontal: -20,
+  },
+  signOutButton: {
+    alignSelf: 'center',
+    marginTop: 16,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 6,
+    backgroundColor: '#444444',
+  },
+  signOutText: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });

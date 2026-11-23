@@ -3,11 +3,12 @@ import { useState } from 'react';
 
 type HomeScreenProps = {
   onSignIn?: (email: string, password: string) => void;
+  onOpenSignUp?: () => void;
   errorMessage?: string | null;
   isSigningIn?: boolean;
 };
 
-export default function HomeScreen({ onSignIn, errorMessage, isSigningIn }: HomeScreenProps) {
+export default function HomeScreen({ onSignIn, onOpenSignUp, errorMessage, isSigningIn }: HomeScreenProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   return (
@@ -41,6 +42,9 @@ export default function HomeScreen({ onSignIn, errorMessage, isSigningIn }: Home
         {errorMessage ? <Text accessibilityRole="alert">{errorMessage}</Text> : null}
         <Pressable accessibilityRole="button" accessibilityLabel="Log In" disabled={isSigningIn} onPress={() => onSignIn?.(email.trim(), password)} style={styles.button}>
           <Text style={styles.buttonLabel}>{isSigningIn ? 'Signing In…' : 'Log In'}</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Create Account" disabled={isSigningIn} onPress={onOpenSignUp} style={styles.secondaryButton}>
+          <Text style={styles.secondaryButtonLabel}>Create Account</Text>
         </Pressable>
       </View>
     </View>
@@ -85,6 +89,16 @@ const styles = StyleSheet.create({
   },
   buttonLabel: {
     color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  secondaryButton: {
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  secondaryButtonLabel: {
+    color: '#333333',
     fontSize: 16,
     fontWeight: '600',
   },
