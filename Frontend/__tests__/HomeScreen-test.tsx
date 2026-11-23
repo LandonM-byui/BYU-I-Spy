@@ -20,4 +20,12 @@ describe('HomeScreen', () => {
     await fireEvent.press(getByRole('button', { name: 'Log In' }));
     expect(onSignIn).toHaveBeenCalledWith('user@example.com', 'secret');
   });
+
+  it('opens account creation through the supplied action', async () => {
+    const onOpenSignUp = jest.fn();
+    const { getByRole } = await render(<HomeScreen onOpenSignUp={onOpenSignUp} />);
+
+    await fireEvent.press(getByRole('button', { name: 'Create Account' }));
+    expect(onOpenSignUp).toHaveBeenCalledTimes(1);
+  });
 });

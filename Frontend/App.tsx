@@ -8,7 +8,6 @@ import ProfileScreen from './src/screens/ProfileScreen';
 import DailyFindScreen from './src/screens/DailyFindScreen';
 import { ExpoDailyFindCamera } from './src/data/ExpoDailyFindCamera';
 import { SupabaseDailyChallengeFunctions } from './src/data/SupabaseDailyChallengeFunctions';
-import { signInWithEmailAndPassword } from './src/data/SupabaseSignIn';
 import { supabase } from './src/data/supabase';
 import { captureDailyFindPhoto } from './src/services/captureDailyFindPhoto';
 import { DailyFindPhotoStore } from './src/services/DailyFindPhotoStore';
@@ -24,6 +23,10 @@ import { SupabaseWeeklyLeaderboardFunctions } from './src/data/SupabaseWeeklyLea
 import { WeeklyLeaderboardService } from './src/services/WeeklyLeaderboardService';
 import { SupabaseUserProfileRepository } from './src/data/SupabaseUserProfileRepository';
 import { ProfileService } from './src/services/ProfileService';
+import { SupabaseAuthRepository } from './src/data/SupabaseAuthRepository';
+import { AuthService } from './src/services/AuthService';
+import type { SignUpDetails } from './src/domain/AuthRepository';
+import SignUpModal from './src/components/SignUpModal';
 
 const dailyFindCamera = new ExpoDailyFindCamera();
 const dailyFindPhotoStore = new DailyFindPhotoStore();
@@ -38,6 +41,7 @@ const weeklyLeaderboardService = new WeeklyLeaderboardService(
   new SupabaseWeeklyLeaderboardFunctions(supabase),
 );
 const profileService = new ProfileService(new SupabaseUserProfileRepository(supabase));
+const authService = new AuthService(new SupabaseAuthRepository(supabase));
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState<
@@ -45,18 +49,51 @@ export default function App() {
   >('login');
   const [signInError, setSignInError] = useState<string | null>(null);
   const [isSigningIn, setIsSigningIn] = useState(false);
+  const [isSignUpOpen, setIsSignUpOpen] = useState(false);
+  const [signUpError, setSignUpError] = useState<string | null>(null);
+  const [isSigningUp, setIsSigningUp] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const loadFoundLocations = useCallback(() => foundLocations.load(), []);
 
   const handleSignIn = async (email: string, password: string) => {
     setIsSigningIn(true);
     setSignInError(null);
     try {
-      await signInWithEmailAndPassword(supabase, email, password);
+      await authService.signIn(email, password);
       setCurrentScreen('landing');
     } catch (error) {
       setSignInError(error instanceof Error ? error.message : 'Sign in failed. Please try again.');
     } finally {
       setIsSigningIn(false);
+    }
+  };
+
+  const handleSignUp = async (details: SignUpDetails) => {
+    setIsSigningUp(true);
+    setSignUpError(null);
+    try {
+      const result = await authService.signUp(details);
+      setIsSignUpOpen(false);
+      if (result.hasSession) {
+        setCurrentScreen('landing');
+      } else {
+        setSignInError('Account created. Check your email to confirm it, then log in.');
+      }
+    } catch (error) {
+      setSignUpError(error instanceof Error ? error.message : 'Account creation failed. Please try again.');
+    } finally {
+      setIsSigningUp(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    setIsSigningOut(true);
+    try {
+      await authService.signOut();
+      setCurrentScreen('login');
+      setSignInError(null);
+    } finally {
+      setIsSigningOut(false);
     }
   };
 
@@ -66,10 +103,35 @@ export default function App() {
     }
   }, []);
 
+  useEffect(() => {
+    let isMounted = true;
+    void authService.restoreSession()
+      .then((account) => {
+        if (isMounted && account) setCurrentScreen('landing');
+      })
+      .catch((error) => {
+        if (isMounted) {
+          setSignInError(error instanceof Error ? error.message : 'Could not restore your session.');
+        }
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   return (
     <>
       {currentScreen === 'login' ? (
-        <HomeScreen onSignIn={handleSignIn} errorMessage={signInError} isSigningIn={isSigningIn} />
+        <HomeScreen
+          onSignIn={handleSignIn}
+          onOpenSignUp={() => {
+            setSignInError(null);
+            setSignUpError(null);
+            setIsSignUpOpen(true);
+          }}
+          errorMessage={signInError}
+          isSigningIn={isSigningIn}
+        />
       ) : currentScreen === 'leaderboard' ? (
         <LeaderboardScreen
           leaderboardReader={weeklyLeaderboardService}
@@ -93,6 +155,8 @@ export default function App() {
           onNavigateProfile={() => setCurrentScreen('profile')}
           onNavigateLeaderboard={() => setCurrentScreen('leaderboard')}
           onNavigateLogbook={() => setCurrentScreen('logbook')}
+          onSignOut={() => void handleSignOut()}
+          isSigningOut={isSigningOut}
         />
       ) : currentScreen === 'daily-find' ? (
         <DailyFindScreen
@@ -137,6 +201,13 @@ export default function App() {
           onNavigateLogbook={() => setCurrentScreen('logbook')}
         />
       )}
+      <SignUpModal
+        visible={isSignUpOpen}
+        onClose={() => setIsSignUpOpen(false)}
+        onSignUp={(details) => void handleSignUp(details)}
+        errorMessage={signUpError}
+        isSigningUp={isSigningUp}
+      />
       <StatusBar style="auto" />
     </>
   );

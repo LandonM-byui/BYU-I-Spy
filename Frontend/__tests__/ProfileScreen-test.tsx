@@ -65,4 +65,12 @@ describe('ProfileScreen', () => {
     expect(onNavigateHome).toHaveBeenCalledTimes(1);
     expect(onNavigateProfile).toHaveBeenCalledTimes(1);
   });
+
+  it('sends the logout selection to its supplied action', async () => {
+    const onSignOut = jest.fn();
+    const { getByRole } = await render(<ProfileScreen profileReader={profileService()} onSignOut={onSignOut} />);
+
+    await fireEvent.press(getByRole('button', { name: 'Log Out' }));
+    expect(onSignOut).toHaveBeenCalledTimes(1);
+  });
 });
