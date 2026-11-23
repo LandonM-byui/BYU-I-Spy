@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import * as NavigationBar from 'expo-navigation-bar';
 import HomeScreen from './src/screens/HomeScreen';
@@ -18,6 +18,7 @@ import { LocalFindingJourneyRepository } from './src/data/LocalFindingJourneyRep
 import FindingJourneyScreen from './src/screens/FindingJourneyScreen';
 import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import LogbookScreen from './src/screens/LogbookScreen';
+import { SupabaseFoundLocations } from './src/data/SupabaseFoundLocations';
 import { SupabaseWeeklyLeaderboardFunctions } from './src/data/SupabaseWeeklyLeaderboardFunctions';
 import { WeeklyLeaderboardService } from './src/services/WeeklyLeaderboardService';
 import { SupabaseUserProfileRepository } from './src/data/SupabaseUserProfileRepository';
@@ -30,6 +31,7 @@ import SignUpModal from './src/components/SignUpModal';
 const dailyFindCamera = new ExpoDailyFindCamera();
 const dailyFindPhotoStore = new DailyFindPhotoStore();
 const dailyChallengeFunctions = new SupabaseDailyChallengeFunctions(supabase);
+const foundLocations = new SupabaseFoundLocations(supabase);
 const findingJourneyService = new FindingJourneyService({
   landmarks: new SupabaseFindingJourneyLandmarks(supabase),
   journeys: new LocalFindingJourneyRepository(),
@@ -51,6 +53,7 @@ export default function App() {
   const [signUpError, setSignUpError] = useState<string | null>(null);
   const [isSigningUp, setIsSigningUp] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const loadFoundLocations = useCallback(() => foundLocations.load(), []);
 
   const handleSignIn = async (email: string, password: string) => {
     setIsSigningIn(true);
@@ -143,6 +146,7 @@ export default function App() {
           onNavigateProfile={() => setCurrentScreen('profile')}
           onNavigateLeaderboard={() => setCurrentScreen('leaderboard')}
           onNavigateLogbook={() => setCurrentScreen('logbook')}
+          loadFoundLocations={loadFoundLocations}
         />
       ) : currentScreen === 'profile' ? (
         <ProfileScreen

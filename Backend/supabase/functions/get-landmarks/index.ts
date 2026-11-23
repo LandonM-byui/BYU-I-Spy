@@ -29,7 +29,7 @@ export default {
 
     try {
       const landmarks = await buildLandmarkResponse(
-        landmarkRows.map(({ name, description, photo_path }) => ({ name, description, photo_path })),
+        landmarkRows,
         ctx.supabaseAdmin.storage.from('landmark-photos'),
       );
       return Response.json({ landmarks });

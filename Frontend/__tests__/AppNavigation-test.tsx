@@ -80,6 +80,19 @@ describe('App screen navigation', () => {
     await fireEvent.press(getByRole('button', { name: 'Log In' }));
     expect(await getByRole('button', { name: 'Daily Find' })).toBeTruthy();
     expect(supabase.auth.signInWithPassword).toHaveBeenCalledWith({ email: 'user@example.com', password: 'secret' });
+    expect(supabase.functions.invoke).not.toHaveBeenCalledWith('get-landmarks');
+  });
+
+  it('loads found locations after sign-in when the user opens that Logbook page', async () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
+    const { getByRole, getByLabelText } = await render(<App />);
+    await fireEvent.changeText(getByLabelText('Email'), 'user@example.com');
+    await fireEvent.changeText(getByLabelText('Password'), 'secret');
+    await fireEvent.press(getByRole('button', { name: 'Log In' }));
+    await fireEvent.press(getByRole('button', { name: 'Book' }));
+    await fireEvent.press(getByRole('button', { name: 'Found locations' }));
+
+    await waitFor(() => expect(supabase.functions.invoke).toHaveBeenCalledWith('get-landmarks'));
   });
 
   it('opens the landing screen when Supabase restores a persisted session', async () => {
