@@ -17,9 +17,6 @@ describe('Logbook screen', () => {
     jest.mocked(supabase.auth.getSession).mockResolvedValue({ data: { session: null }, error: null } as never);
     jest.mocked(supabase.auth.signInWithPassword).mockResolvedValue({ data: { session: { user }, user }, error: null } as never);
   });
-  it('shows the logbook title, a finding entry, and the app navigation', async () => {
-    const { getByText, getByRole } = await render(<LogbookScreen />);
-  beforeEach(() => jest.mocked(supabase.auth.signInWithPassword).mockResolvedValue({ data: { session: {} }, error: null } as never));
 
   it('shows student service categories and the app navigation', async () => {
     const { getByText, getByRole, getByPlaceholderText } = await render(<LogbookScreen />);
