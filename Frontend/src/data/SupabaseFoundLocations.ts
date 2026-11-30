@@ -22,6 +22,10 @@ export class SupabaseFoundLocations {
     return this.pendingOrLoadedLocations;
   }
 
+  invalidate(): void {
+    this.pendingOrLoadedLocations = undefined;
+  }
+
   private async fetchLocations(): Promise<FoundLocation[]> {
     const { data, error } = await this.client.functions.invoke('get-landmarks');
     if (error) throw error;

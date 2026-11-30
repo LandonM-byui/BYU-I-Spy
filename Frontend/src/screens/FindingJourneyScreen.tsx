@@ -4,19 +4,18 @@ import { FindingJourney, FindingJourneyLandmark } from '../domain/FindingJourney
 import { DailyFindPhotoResult } from '../domain/DailyFindCamera';
 import { FindingJourneyService } from '../services/FindingJourneyService';
 import NavigationBar from '../components/NavigationBar';
+import type { NavigationCallbacks } from '../components/NavigationBar';
 
-type FindingJourneyScreenProps = {
+type FindingJourneyScreenProps = NavigationCallbacks & {
   journeyService: Pick<FindingJourneyService, 'resume' | 'start' | 'completeCurrentFind' | 'clear'>;
   onOpenCamera: () => Promise<DailyFindPhotoResult>;
-  onNavigateHome?: () => void;
-  onNavigateProfile?: () => void;
-  onNavigateLeaderboard?: () => void;
-  onNavigateLogbook?: () => void;
+  onFindCompleted?: () => void;
 };
 
 export default function FindingJourneyScreen({
   journeyService,
   onOpenCamera,
+  onFindCompleted,
   onNavigateHome,
   onNavigateProfile,
   onNavigateLeaderboard,
@@ -101,6 +100,7 @@ export default function FindingJourneyScreen({
           longitude: photo.longitude,
         });
         setJourney(updatedJourney);
+        onFindCompleted?.();
         setSelectedFind(null);
       } else if (photo.status === 'permission-denied') {
         setActionError('Allow camera access in your device settings to take a Finding Journey photo.');

@@ -3,10 +3,7 @@ import { withSupabase } from 'npm:@supabase/server@^1';
 import { SupabaseFindingJourneyAwardRepository } from '../_shared/supabaseFindingJourneyAwardRepository.ts';
 import type { SupabaseFindingJourneyAwardClient } from '../_shared/supabaseFindingJourneyAwardRepository.ts';
 import { handleAwardFindingJourney } from './handler.ts';
-
-function userIdFromClaims(userClaims: { id?: string; sub?: string } | undefined): string | null {
-  return userClaims?.id ?? userClaims?.sub ?? null;
-}
+import { userIdFromClaims } from '../_shared/auth.ts';
 
 export default {
   fetch: withSupabase({ auth: 'user' }, async (request, context) => {

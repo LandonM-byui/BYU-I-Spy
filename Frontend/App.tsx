@@ -10,7 +10,6 @@ import { ExpoDailyFindCamera } from './src/data/ExpoDailyFindCamera';
 import { SupabaseDailyChallengeFunctions } from './src/data/SupabaseDailyChallengeFunctions';
 import { supabase } from './src/data/supabase';
 import { captureDailyFindPhoto } from './src/services/captureDailyFindPhoto';
-import { DailyFindPhotoStore } from './src/services/DailyFindPhotoStore';
 import { FindingJourneyService } from './src/services/FindingJourneyService';
 import { SupabaseFindingJourneyLandmarks } from './src/data/SupabaseFindingJourneyLandmarks';
 import { SupabaseFindingJourneyAwarder } from './src/data/SupabaseFindingJourneyAwarder';
@@ -29,7 +28,6 @@ import type { SignUpDetails } from './src/domain/AuthRepository';
 import SignUpModal from './src/components/SignUpModal';
 
 const dailyFindCamera = new ExpoDailyFindCamera();
-const dailyFindPhotoStore = new DailyFindPhotoStore();
 const dailyChallengeFunctions = new SupabaseDailyChallengeFunctions(supabase);
 const foundLocations = new SupabaseFoundLocations(supabase);
 const findingJourneyService = new FindingJourneyService({
@@ -162,20 +160,9 @@ export default function App() {
         <DailyFindScreen
           onStartChallenge={() => dailyChallengeFunctions.start()}
           onCheckChallenge={(coordinates) => dailyChallengeFunctions.check(coordinates)}
+          onChallengeCompleted={() => foundLocations.invalidate()}
           onOpenCamera={async () => {
-            const result = await captureDailyFindPhoto(dailyFindCamera);
-            if (result.status === 'captured') {
-              dailyFindPhotoStore.save(result.uri);
-            }
-            dailyFindPhotoStore.logPhotoPresence();
-            return result;
-          }}
-          onPhotoSubmitted={(photo, elapsedSeconds) => {
-            // TODO: Validate this photo against the Daily Find in the database before awarding success.
-            console.log('Daily Find photo submitted:', {
-              photo: dailyFindPhotoStore.getPhoto() ?? photo,
-              elapsedSeconds,
-            });
+            return captureDailyFindPhoto(dailyFindCamera);
           }}
           onNavigateHome={() => setCurrentScreen('landing')}
           onNavigateProfile={() => setCurrentScreen('profile')}
@@ -186,6 +173,7 @@ export default function App() {
         <FindingJourneyScreen
           journeyService={findingJourneyService}
           onOpenCamera={() => captureDailyFindPhoto(dailyFindCamera)}
+          onFindCompleted={() => foundLocations.invalidate()}
           onNavigateHome={() => setCurrentScreen('landing')}
           onNavigateProfile={() => setCurrentScreen('profile')}
           onNavigateLeaderboard={() => setCurrentScreen('leaderboard')}

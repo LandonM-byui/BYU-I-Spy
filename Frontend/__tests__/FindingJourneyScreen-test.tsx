@@ -86,6 +86,7 @@ describe('FindingJourneyScreen', () => {
   });
 
   it('shows the earned points screen after the last find is verified', async () => {
+    const onFindCompleted = jest.fn();
     const activeJourney = buildJourney(1);
     const completedJourney = { ...activeJourney, completedFindIds: [1], points: 100, status: 'completed' as const };
     const journeyService = {
@@ -96,13 +97,14 @@ describe('FindingJourneyScreen', () => {
     };
     const onOpenCamera = jest.fn().mockResolvedValue({ status: 'captured', uri: 'file:///find.jpg', latitude: 43, longitude: -111 });
     const { findByRole, findByText } = await render(
-      <FindingJourneyScreen journeyService={journeyService} onOpenCamera={onOpenCamera} />,
+      <FindingJourneyScreen journeyService={journeyService} onOpenCamera={onOpenCamera} onFindCompleted={onFindCompleted} />,
     );
 
     await fireEvent.press(await findByRole('button', { name: 'Find 1' }));
     await fireEvent.press(await findByRole('button', { name: 'Open camera' }));
 
     expect(journeyService.completeCurrentFind).toHaveBeenCalledWith({ latitude: 43, longitude: -111 });
+    expect(onFindCompleted).toHaveBeenCalledTimes(1);
     expect(await findByText('Journey Complete!')).toBeTruthy();
     expect(await findByText('You earned 100 points.')).toBeTruthy();
   });

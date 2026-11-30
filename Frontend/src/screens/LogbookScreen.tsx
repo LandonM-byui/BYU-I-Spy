@@ -1,14 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import NavigationBar from '../components/NavigationBar';
+import type { NavigationCallbacks } from '../components/NavigationBar';
 import { studentServiceCategories } from '../data/studentServices';
 import { FoundLocation } from '../data/SupabaseFoundLocations';
 
-type LogbookScreenProps = {
-  onNavigateHome?: () => void;
-  onNavigateProfile?: () => void;
-  onNavigateLeaderboard?: () => void;
-  onNavigateLogbook?: () => void;
+type LogbookScreenProps = NavigationCallbacks & {
   loadFoundLocations?: () => Promise<FoundLocation[]>;
 };
 

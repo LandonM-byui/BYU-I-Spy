@@ -122,6 +122,24 @@ describe('FindingJourneyService', () => {
     );
   });
 
+  it('accepts the same landmark coordinate used by the backend distance rule', async () => {
+    const repository = new MemoryJourneyRepository();
+    const service = new FindingJourneyService({
+      landmarks: { loadAll: jest.fn().mockResolvedValue(landmarks.slice(0, 1)) },
+      journeys: repository,
+      awards: newAwarder(),
+      now: () => 1_000,
+      random: () => 0.999,
+    });
+
+    await service.start(1);
+
+    await expect(service.completeCurrentFind({ latitude: 43, longitude: -111 })).resolves.toMatchObject({
+      status: 'completed',
+      points: 100,
+    });
+  });
+
   it('marks an expired journey timed out and retains points already earned', async () => {
     const repository = new MemoryJourneyRepository();
     let now = 1_000;

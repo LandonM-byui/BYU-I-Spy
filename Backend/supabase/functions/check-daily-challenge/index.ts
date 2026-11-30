@@ -1,15 +1,12 @@
 import 'jsr:@supabase/functions-js@2/edge-runtime.d.ts';
 import { withSupabase } from 'npm:@supabase/server@^1';
 import { DailyChallengeRow, denverDate, verifyDailyChallenge } from '../_shared/dailyChallenge.ts';
+import { userIdFromClaims } from '../_shared/auth.ts';
 
 const CHALLENGE_SELECT = `
   challenge_id, title, instructions, points_value, time_limit_seconds, available_at, due_at,
   landmark_location:landmark_location_id (name, photo_path, latitude, longitude)
 `;
-
-function userIdFromClaims(userClaims: { id?: string; sub?: string } | undefined): string | null {
-  return userClaims?.id ?? userClaims?.sub ?? null;
-}
 
 function validCoordinate(value: unknown, minimum: number, maximum: number): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= minimum && value <= maximum;

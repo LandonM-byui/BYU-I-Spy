@@ -1,13 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import NavigationBar from '../components/NavigationBar';
+import type { NavigationCallbacks } from '../components/NavigationBar';
 
-type LandingScreenProps = {
+type LandingScreenProps = NavigationCallbacks & {
   onOpenDailyFind?: () => void;
   onOpenFindingJourney?: () => void;
-  onNavigateHome?: () => void;
-  onNavigateProfile?: () => void;
-  onNavigateLeaderboard?: () => void;
-  onNavigateLogbook?: () => void;
 };
 
 export default function LandingScreen({

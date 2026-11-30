@@ -4,22 +4,19 @@ import { DailyFindPhotoResult } from '../domain/DailyFindCamera';
 import { DailyChallenge, DailyChallengeCheck } from '../domain/DailyChallenge';
 import { DailyFindTimer } from '../services/DailyFindTimer';
 import NavigationBar from '../components/NavigationBar';
+import type { NavigationCallbacks } from '../components/NavigationBar';
 
-type DailyFindScreenProps = {
+type DailyFindScreenProps = NavigationCallbacks & {
   onOpenCamera?: () => Promise<DailyFindPhotoResult>;
-  onPhotoSubmitted?: (photo: string, elapsedSeconds: number) => void;
+  onChallengeCompleted?: () => void;
   challenge?: DailyChallenge | null;
   onStartChallenge?: () => Promise<DailyChallenge>;
   onCheckChallenge?: (coordinates: { latitude: number; longitude: number }) => Promise<DailyChallengeCheck>;
-  onNavigateHome?: () => void;
-  onNavigateProfile?: () => void;
-  onNavigateLeaderboard?: () => void;
-  onNavigateLogbook?: () => void;
 };
 
 export default function DailyFindScreen({
   onOpenCamera,
-  onPhotoSubmitted,
+  onChallengeCompleted,
   challenge: initialChallenge,
   onStartChallenge,
   onCheckChallenge,
@@ -81,14 +78,13 @@ export default function DailyFindScreen({
           return;
         }
         if (check?.success) {
-          const finalElapsedSeconds = initialSecondsRemaining.current - secondsRemaining;
           setNotCloseEnough(false);
           setSuccessPoints(check.points);
+          onChallengeCompleted?.();
           if (interval.current !== null) {
             clearInterval(interval.current);
             interval.current = null;
           }
-          onPhotoSubmitted?.(result.uri, finalElapsedSeconds);
         } else if (check && !check.success) {
           setNotCloseEnough(true);
         }

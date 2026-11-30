@@ -1,4 +1,5 @@
-export const DAILY_CHALLENGE_TIME_ZONE = 'America/Denver';
+import { DAILY_CHALLENGE_TIME_ZONE } from './timeZone.ts';
+export { DAILY_CHALLENGE_TIME_ZONE } from './timeZone.ts';
 export const DAILY_CHALLENGE_INSTRUCTIONS = "Use the photo clue to find today's location.";
 export const DAILY_CHALLENGE_POINTS = 100;
 export const DAILY_CHALLENGE_TIME_LIMIT_SECONDS = 5_400;

@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import NavigationBar from '../components/NavigationBar';
+import type { NavigationCallbacks } from '../components/NavigationBar';
 import type { WeeklyLeaderboardReader, WeeklyLeaderboardRow } from '../domain/WeeklyLeaderboard';
 
-type LeaderboardScreenProps = {
+type LeaderboardScreenProps = NavigationCallbacks & {
   leaderboardReader: WeeklyLeaderboardReader;
-  onNavigateHome?: () => void;
-  onNavigateProfile?: () => void;
-  onNavigateLeaderboard?: () => void;
-  onNavigateLogbook?: () => void;
 };
 
 export default function LeaderboardScreen({

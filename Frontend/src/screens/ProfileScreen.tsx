@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import NavigationBar from '../components/NavigationBar';
+import type { NavigationCallbacks } from '../components/NavigationBar';
 import type { CurrentProfileReader, UserProfile } from '../domain/UserProfile';
 
-type ProfileScreenProps = {
+type ProfileScreenProps = NavigationCallbacks & {
   profileReader: CurrentProfileReader;
-  onNavigateHome?: () => void;
-  onNavigateProfile?: () => void;
-  onNavigateLeaderboard?: () => void;
-  onNavigateLogbook?: () => void;
   onSignOut?: () => void;
   isSigningOut?: boolean;
 };

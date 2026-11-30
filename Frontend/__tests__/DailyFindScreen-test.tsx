@@ -44,14 +44,13 @@ describe('DailyFindScreen', () => {
     expect(getByText('Timer: 01:29:58')).toBeTruthy();
   });
 
-  it('stops the timer and submits the photo with its elapsed time after capture', async () => {
+  it('stops the timer after a successful location check', async () => {
     jest.useFakeTimers();
     jest.setSystemTime(new Date(0));
-    const onPhotoSubmitted = jest.fn();
     const onOpenCamera = jest.fn().mockResolvedValue({ status: 'captured', uri: 'file:///photo.jpg', latitude: 43, longitude: -111 });
     const onCheckChallenge = jest.fn().mockResolvedValue({ success: true, points: 4, distance_meters: 12 });
     const { getByRole, getByText } = await render(
-      <DailyFindScreen onOpenCamera={onOpenCamera} onCheckChallenge={onCheckChallenge} onPhotoSubmitted={onPhotoSubmitted} />,
+      <DailyFindScreen onOpenCamera={onOpenCamera} onCheckChallenge={onCheckChallenge} />,
     );
 
     await act(async () => {
@@ -62,7 +61,6 @@ describe('DailyFindScreen', () => {
       jest.advanceTimersByTime(2_000);
     });
 
-    expect(onPhotoSubmitted).toHaveBeenCalledWith('file:///photo.jpg', 3);
     expect(getByText('Timer: 01:29:57')).toBeTruthy();
   });
 
@@ -94,14 +92,14 @@ describe('DailyFindScreen', () => {
   });
 
   it('shows success and awarded points after a correct check', async () => {
-    const onPhotoSubmitted = jest.fn();
+    const onChallengeCompleted = jest.fn();
     const onCheckChallenge = jest.fn().mockResolvedValue({ success: true, points: 7, distance_meters: 2 });
     const onOpenCamera = jest.fn().mockResolvedValue({ status: 'captured', uri: 'file:///photo.jpg', latitude: 43, longitude: -111 });
-    const { getByRole, findByText } = await render(<DailyFindScreen onOpenCamera={onOpenCamera} onPhotoSubmitted={onPhotoSubmitted} onCheckChallenge={onCheckChallenge} />);
+    const { getByRole, findByText } = await render(<DailyFindScreen onOpenCamera={onOpenCamera} onCheckChallenge={onCheckChallenge} onChallengeCompleted={onChallengeCompleted} />);
     await fireEvent.press(getByRole('button', { name: 'Open camera' }));
     expect(onCheckChallenge).toHaveBeenCalledWith({ latitude: 43, longitude: -111 });
     expect(await findByText(/7 points/)).toBeTruthy();
-    expect(onPhotoSubmitted).toHaveBeenCalled();
+    expect(onChallengeCompleted).toHaveBeenCalledTimes(1);
   });
 
   it('continues the timer and keeps camera available after an incorrect check', async () => {

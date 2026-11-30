@@ -1,3 +1,5 @@
 .vscode/
 Frontend/.npm-cache/
 supabase-local-backup/
+**/bin/
+**/obj/

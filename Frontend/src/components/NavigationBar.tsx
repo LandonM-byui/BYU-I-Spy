@@ -1,11 +1,13 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-type NavigationBarProps = {
+export type NavigationCallbacks = {
   onNavigateHome?: () => void;
   onNavigateProfile?: () => void;
   onNavigateLeaderboard?: () => void;
   onNavigateLogbook?: () => void;
 };
+
+type NavigationBarProps = NavigationCallbacks;
 
 const navigationItems = [
   { label: 'Sign', icon: '🪧' },

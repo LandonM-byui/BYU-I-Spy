@@ -1,6 +1,6 @@
 import { calculatePoints, distanceInMeters } from './dailyChallengeRules.ts';
-
-export const DAILY_CHALLENGE_TIME_ZONE = 'America/Denver';
+import { DAILY_CHALLENGE_TIME_ZONE } from './timeZone.ts';
+export { DAILY_CHALLENGE_TIME_ZONE } from './timeZone.ts';
 export const DEMO_VERIFICATION_RADIUS_METERS = 10;
 
 export type DailyChallengeRow = {

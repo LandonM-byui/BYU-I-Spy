@@ -20,4 +20,16 @@ describe('SupabaseFoundLocations', () => {
 
     await expect(repository.load()).rejects.toBe(error);
   });
+
+  it('reloads after its cached locations are invalidated', async () => {
+    const invoke = jest.fn()
+      .mockResolvedValueOnce({ data: { landmarks: [{ id: 1, name: 'Library', description: null, photo_url: null }] }, error: null })
+      .mockResolvedValueOnce({ data: { landmarks: [{ id: 2, name: 'Garden', description: null, photo_url: null }] }, error: null });
+    const repository = new SupabaseFoundLocations({ functions: { invoke } } as unknown as SupabaseClient);
+
+    await expect(repository.load()).resolves.toEqual([{ id: 1, name: 'Library', description: null, photoUrl: null }]);
+    repository.invalidate();
+    await expect(repository.load()).resolves.toEqual([{ id: 2, name: 'Garden', description: null, photoUrl: null }]);
+    expect(invoke).toHaveBeenCalledTimes(2);
+  });
 });
