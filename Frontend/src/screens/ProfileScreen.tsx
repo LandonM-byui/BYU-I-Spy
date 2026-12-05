@@ -91,6 +91,7 @@ export default function ProfileScreen({
 
       <View style={styles.bottomNavigation}>
         <NavigationBar
+          activeTab="profile"
           onNavigateHome={onNavigateHome}
           onNavigateProfile={onNavigateProfile}
           onNavigateLeaderboard={onNavigateLeaderboard}

@@ -39,10 +39,10 @@ export default function LogbookScreen({ onNavigateHome, onNavigateProfile, onNav
 
   return (
     <View style={styles.screen}>
-      <Text style={styles.title}>Logbook</Text>
+      <Text accessibilityRole="header" style={styles.title}>Explore</Text>
       <View style={styles.tabs}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Student services" accessibilityState={{ selected: activePage === 'services' }} onPress={() => setActivePage('services')} style={[styles.tab, activePage === 'services' && styles.activeTab]}><Text style={styles.tabText}>Student services</Text></Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Found locations" accessibilityState={{ selected: activePage === 'locations' }} onPress={() => setActivePage('locations')} style={[styles.tab, activePage === 'locations' && styles.activeTab]}><Text style={styles.tabText}>Found locations</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Student resources" accessibilityState={{ selected: activePage === 'services' }} onPress={() => setActivePage('services')} style={[styles.tab, activePage === 'services' && styles.activeTab]}><Text style={styles.tabText}>Student Resources</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Past daily finds" accessibilityState={{ selected: activePage === 'locations' }} onPress={() => setActivePage('locations')} style={[styles.tab, activePage === 'locations' && styles.activeTab]}><Text style={styles.tabText}>Past Daily Finds</Text></Pressable>
       </View>
       {activePage === 'services' ? <>
         <TextInput accessibilityLabel="Search student services" placeholder="Search student services" placeholderTextColor="#666666" value={searchText} onChangeText={setSearchText} style={styles.search} returnKeyType="search" clearButtonMode="while-editing" />
@@ -74,7 +74,7 @@ export default function LogbookScreen({ onNavigateHome, onNavigateProfile, onNav
               </View>)}
         </View>
       </ScrollView>}
-      <View style={styles.bottomNavigation}><NavigationBar onNavigateHome={onNavigateHome} onNavigateProfile={onNavigateProfile} onNavigateLeaderboard={onNavigateLeaderboard} onNavigateLogbook={onNavigateLogbook} /></View>
+      <View style={styles.bottomNavigation}><NavigationBar activeTab="explore" onNavigateHome={onNavigateHome} onNavigateProfile={onNavigateProfile} onNavigateLeaderboard={onNavigateLeaderboard} onNavigateLogbook={onNavigateLogbook} /></View>
     </View>
   );
 }

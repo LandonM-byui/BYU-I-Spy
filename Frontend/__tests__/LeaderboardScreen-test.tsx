@@ -71,7 +71,7 @@ describe('LeaderboardScreen', () => {
 
     await fireEvent.press(getByRole('button', { name: 'Home' }));
     await fireEvent.press(getByRole('button', { name: 'Profile' }));
-    await fireEvent.press(getByRole('button', { name: 'Sign' }));
+    await fireEvent.press(getByRole('button', { name: 'Leaderboard' }));
 
     expect(onNavigateHome).toHaveBeenCalledTimes(1);
     expect(onNavigateProfile).toHaveBeenCalledTimes(1);

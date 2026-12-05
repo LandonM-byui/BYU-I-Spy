@@ -12,9 +12,9 @@ describe('LandingScreen', () => {
   it('shows the four bottom navigation buttons', async () => {
     const { getByRole } = await render(<LandingScreen />);
 
-    expect(getByRole('button', { name: 'Sign' })).toBeTruthy();
+    expect(getByRole('button', { name: 'Leaderboard' })).toBeTruthy();
     expect(getByRole('button', { name: 'Home' })).toBeTruthy();
-    expect(getByRole('button', { name: 'Book' })).toBeTruthy();
+    expect(getByRole('button', { name: 'Explore' })).toBeTruthy();
     expect(getByRole('button', { name: 'Profile' })).toBeTruthy();
   });
 

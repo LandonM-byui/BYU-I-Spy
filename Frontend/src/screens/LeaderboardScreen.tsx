@@ -69,6 +69,7 @@ export default function LeaderboardScreen({
       </View>
       <View style={styles.bottomNavigation}>
         <NavigationBar
+          activeTab="leaderboard"
           onNavigateHome={onNavigateHome}
           onNavigateProfile={onNavigateProfile}
           onNavigateLeaderboard={onNavigateLeaderboard}

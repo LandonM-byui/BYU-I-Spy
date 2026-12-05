@@ -1,6 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as NavigationBar from 'expo-navigation-bar';
 import HomeScreen from './src/screens/HomeScreen';
 import LandingScreen from './src/screens/LandingScreen';
@@ -118,7 +119,7 @@ export default function App() {
   }, []);
 
   return (
-    <>
+    <SafeAreaProvider>
       {currentScreen === 'login' ? (
         <HomeScreen
           onSignIn={handleSignIn}
@@ -197,6 +198,6 @@ export default function App() {
         isSigningUp={isSigningUp}
       />
       <StatusBar style="auto" />
-    </>
+    </SafeAreaProvider>
   );
 }

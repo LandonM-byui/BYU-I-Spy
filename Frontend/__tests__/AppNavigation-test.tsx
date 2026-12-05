@@ -83,14 +83,14 @@ describe('App screen navigation', () => {
     expect(supabase.functions.invoke).not.toHaveBeenCalledWith('get-landmarks');
   });
 
-  it('loads found locations after sign-in when the user opens that Logbook page', async () => {
+  it('loads past Daily Finds after sign-in when the user opens Explore', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
     const { getByRole, getByLabelText } = await render(<App />);
     await fireEvent.changeText(getByLabelText('Email'), 'user@example.com');
     await fireEvent.changeText(getByLabelText('Password'), 'secret');
     await fireEvent.press(getByRole('button', { name: 'Log In' }));
-    await fireEvent.press(getByRole('button', { name: 'Book' }));
-    await fireEvent.press(getByRole('button', { name: 'Found locations' }));
+    await fireEvent.press(getByRole('button', { name: 'Explore' }));
+    await fireEvent.press(getByRole('button', { name: 'Past daily finds' }));
 
     await waitFor(() => expect(supabase.functions.invoke).toHaveBeenCalledWith('get-landmarks'));
   });
