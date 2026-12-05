@@ -20,4 +20,10 @@ describe('theme', () => {
     expect(theme.colors.text.primary).toBe(theme.colors.brand.black);
     expect(theme.colors.status.errorBackground).toBeDefined();
   });
+
+  it('provides shared layout tokens for screen and card spacing', () => {
+    expect(theme.layout.screenPadding).toBeGreaterThan(0);
+    expect(theme.layout.cardRadius).toBeGreaterThan(0);
+    expect(theme.layout.controlHeight).toBeGreaterThanOrEqual(44);
+  });
 });

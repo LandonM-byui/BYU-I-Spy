@@ -59,6 +59,7 @@ describe('App screen navigation', () => {
     jest.clearAllMocks();
     const user = { id: 'profile-1', user_metadata: { username: 'ada', display_name: 'Ada Lovelace' } };
     localStorage.removeItem('byu-i-spy.finding-journey');
+    localStorage.removeItem('byu-i-spy.finding-journey:profile-1');
     jest.mocked(supabase.auth.getSession).mockResolvedValue({ data: { session: null }, error: null } as never);
     jest.mocked(supabase.auth.signInWithPassword).mockResolvedValue({ data: { session: { user }, user }, error: null } as never);
     jest.mocked(supabase.auth.signOut).mockResolvedValue({ error: null } as never);
@@ -187,6 +188,45 @@ describe('App screen navigation', () => {
     await fireEvent.press(getByRole('button', { name: 'Finding Journey' }));
 
     expect(getByLabelText('Find 3')).toBeTruthy();
+    expect(queryByLabelText('Number of finds')).toBeNull();
+  }, 15000);
+
+  it('keeps Finding Journey progress separate when accounts switch on one device', async () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
+    localStorage.removeItem('byu-i-spy.finding-journey:account-a');
+    localStorage.removeItem('byu-i-spy.finding-journey:account-b');
+    jest.mocked(supabase.auth.signInWithPassword).mockImplementation(async (credentials) => {
+      const id = 'email' in credentials && credentials.email === 'a@example.com' ? 'account-a' : 'account-b';
+      return { data: { session: { user: { id, user_metadata: { username: id, display_name: id } } }, user: { id, user_metadata: { username: id, display_name: id } } }, error: null } as never;
+    });
+    const { getByRole, getByLabelText, findByLabelText, queryByLabelText, findByRole } = await render(<App />);
+
+    await fireEvent.changeText(getByLabelText('Email'), 'a@example.com');
+    await fireEvent.changeText(getByLabelText('Password'), 'secret');
+    await fireEvent.press(getByRole('button', { name: 'Log In' }));
+    await fireEvent.press(await findByRole('button', { name: 'Finding Journey' }));
+    await fireEvent.press(await findByRole('button', { name: 'Choose 1 find' }));
+    await fireEvent.press(await findByRole('button', { name: 'Create Journey' }));
+    expect(await findByLabelText('Find 1')).toBeTruthy();
+
+    await fireEvent.press(getByRole('button', { name: 'Profile' }));
+    await fireEvent.press(await findByRole('button', { name: 'Log Out' }));
+    await fireEvent.changeText(getByLabelText('Email'), 'b@example.com');
+    await fireEvent.changeText(getByLabelText('Password'), 'secret');
+    await fireEvent.press(getByRole('button', { name: 'Log In' }));
+    await fireEvent.press(await findByRole('button', { name: 'Finding Journey' }));
+    expect(await findByLabelText('Number of finds')).toBeTruthy();
+    await fireEvent.press(await findByRole('button', { name: 'Choose 2 finds' }));
+    await fireEvent.press(await findByRole('button', { name: 'Create Journey' }));
+    expect(await findByLabelText('Find 2')).toBeTruthy();
+
+    await fireEvent.press(getByRole('button', { name: 'Profile' }));
+    await fireEvent.press(await findByRole('button', { name: 'Log Out' }));
+    await fireEvent.changeText(getByLabelText('Email'), 'a@example.com');
+    await fireEvent.changeText(getByLabelText('Password'), 'secret');
+    await fireEvent.press(getByRole('button', { name: 'Log In' }));
+    await fireEvent.press(await findByRole('button', { name: 'Finding Journey' }));
+    expect(await findByLabelText('Find 1')).toBeTruthy();
     expect(queryByLabelText('Number of finds')).toBeNull();
   }, 15000);
 });

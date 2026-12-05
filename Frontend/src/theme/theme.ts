@@ -9,6 +9,23 @@ const brand = {
 } as const;
 
 export const theme = {
+  layout: {
+    screenPadding: 20,
+    cardRadius: 16,
+    controlHeight: 48,
+    xs: 4,
+    sm: 8,
+    md: 12,
+    lg: 16,
+    xl: 24,
+    spacing: {
+      xs: 4,
+      sm: 8,
+      md: 12,
+      lg: 16,
+      xl: 24,
+    },
+  },
   colors: {
     brand,
     text: {

@@ -15,6 +15,8 @@ describe('DailyFindScreen', () => {
     const { getByText, getByRole } = await render(<DailyFindScreen />);
 
     expect(getByText('Find:')).toBeTruthy();
+    expect(getByText('Photo clue')).toBeTruthy();
+    expect(getByText('Verify your location')).toBeTruthy();
     expect(getByText('Picture')).toBeTruthy();
     expect(getByText('of')).toBeTruthy();
     expect(getByText('thing')).toBeTruthy();

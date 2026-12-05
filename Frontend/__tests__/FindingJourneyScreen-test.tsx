@@ -23,13 +23,61 @@ describe('FindingJourneyScreen', () => {
     jest.useRealTimers();
   });
 
+  it('shows an initialization state until saved journey progress has loaded', async () => {
+    let resolveResume: ((journey: FindingJourney | null) => void) | undefined;
+    const journeyService = {
+      resume: jest.fn(() => new Promise<FindingJourney | null>((resolve) => { resolveResume = resolve; })),
+      start: jest.fn(),
+      completeCurrentFind: jest.fn(),
+      clear: jest.fn(),
+    };
+    const { getByText, queryByText, findByText } = await render(
+      <FindingJourneyScreen journeyService={journeyService} onOpenCamera={jest.fn()} />,
+    );
+
+    expect(getByText('Loading your journey...')).toBeTruthy();
+    expect(queryByText('How many finds are in your journey?')).toBeNull();
+
+    resolveResume?.(null);
+
+    expect(await findByText('How many finds are in your journey?')).toBeTruthy();
+  });
+
+  it('shows a retryable error instead of the setup screen when saved progress cannot load', async () => {
+    const journeyService = {
+      resume: jest.fn().mockRejectedValue(new Error('storage unavailable')),
+      start: jest.fn(),
+      completeCurrentFind: jest.fn(),
+      clear: jest.fn(),
+    };
+    const { findByText, getByRole, queryByText } = await render(
+      <FindingJourneyScreen journeyService={journeyService} onOpenCamera={jest.fn()} />,
+    );
+
+    expect(await findByText('Could not load your saved finding journey.')).toBeTruthy();
+    expect(getByRole('button', { name: 'Retry loading journey' })).toBeTruthy();
+    expect(queryByText('How many finds are in your journey?')).toBeNull();
+  });
+
   it('prompts for the number of finds when opened', async () => {
     const journeyService = { resume: jest.fn().mockResolvedValue(null), start: jest.fn(), completeCurrentFind: jest.fn(), clear: jest.fn() };
     const { getByText, getByLabelText, getByRole } = await render(<FindingJourneyScreen journeyService={journeyService} onOpenCamera={jest.fn()} />);
 
     expect(getByText('How many finds are in your journey?')).toBeTruthy();
+    expect(getByRole('button', { name: 'Choose 1 find' })).toBeTruthy();
+    expect(getByRole('button', { name: 'Choose 5 finds' })).toBeTruthy();
     expect(getByLabelText('Number of finds')).toBeTruthy();
     expect(getByRole('button', { name: 'Create Journey' })).toBeTruthy();
+  });
+
+  it('selects a journey count from the visual choices', async () => {
+    const journeyService = { resume: jest.fn().mockResolvedValue(null), start: jest.fn().mockResolvedValue(buildJourney(3)), completeCurrentFind: jest.fn(), clear: jest.fn() };
+    const { getByRole } = await render(<FindingJourneyScreen journeyService={journeyService} onOpenCamera={jest.fn()} />);
+
+    await fireEvent.press(getByRole('button', { name: 'Choose 3 finds' }));
+    await fireEvent.press(getByRole('button', { name: 'Create Journey' }));
+
+    expect(journeyService.start).toHaveBeenCalledWith(3);
   });
 
   it('shows a separate numbered circle for each requested find', async () => {
