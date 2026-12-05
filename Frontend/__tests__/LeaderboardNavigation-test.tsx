@@ -22,14 +22,14 @@ describe('Leaderboard navigation', () => {
     jest.mocked(supabase.auth.signInWithPassword).mockResolvedValue({ data: { session: { user }, user }, error: null } as never);
     jest.mocked(supabase.functions.invoke).mockClear();
   });
-  it('opens Leaderboards when Sign is selected', async () => {
+  it('opens Leaderboards when Leaderboard is selected', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
     const { getByRole, getByText, getByLabelText } = await render(<App />);
 
     await fireEvent.changeText(getByLabelText('Email'), 'user@example.com');
     await fireEvent.changeText(getByLabelText('Password'), 'secret');
     await fireEvent.press(getByRole('button', { name: 'Log In' }));
-    await fireEvent.press(getByRole('button', { name: 'Sign' }));
+    await fireEvent.press(getByRole('button', { name: 'Leaderboard' }));
 
     expect(getByText('Leaderboards')).toBeTruthy();
     expect(getByText('Points')).toBeTruthy();
@@ -46,14 +46,14 @@ describe('Leaderboard navigation', () => {
     await fireEvent.changeText(getByLabelText('Email'), 'user@example.com');
     await fireEvent.changeText(getByLabelText('Password'), 'secret');
     await fireEvent.press(getByRole('button', { name: 'Log In' }));
-    await fireEvent.press(getByRole('button', { name: 'Sign' }));
+    await fireEvent.press(getByRole('button', { name: 'Leaderboard' }));
     await waitFor(() => expect(supabase.functions.invoke).toHaveBeenCalledWith(
       'get-weekly-leaderboard',
       { method: 'GET' },
     ));
 
     await fireEvent.press(getByRole('button', { name: 'Home' }));
-    await fireEvent.press(getByRole('button', { name: 'Sign' }));
+    await fireEvent.press(getByRole('button', { name: 'Leaderboard' }));
     await waitFor(() => expect(
       jest.mocked(supabase.functions.invoke).mock.calls.filter(([name]) => name === 'get-weekly-leaderboard'),
     ).toHaveLength(2));

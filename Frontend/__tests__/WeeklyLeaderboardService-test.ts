@@ -1,7 +1,7 @@
 import { WeeklyLeaderboardService } from '../src/services/WeeklyLeaderboardService';
 
 describe('WeeklyLeaderboardService', () => {
-  it('formats returned entries and pads fewer than ten rows with underscores', async () => {
+  it('formats only real returned entries without placeholder rows', async () => {
     const source = {
       load: jest.fn().mockResolvedValue([
         { rank: 1, display_name: 'Ada', weekly_points: 500 },
@@ -11,15 +11,10 @@ describe('WeeklyLeaderboardService', () => {
 
     const rows = await new WeeklyLeaderboardService(source).loadRows();
 
-    expect(rows.slice(0, 2)).toEqual([
+    expect(rows).toEqual([
       { rank: '1', displayName: 'Ada', weeklyPoints: '500' },
       { rank: '2', displayName: 'Lin', weeklyPoints: '400' },
     ]);
-    expect(rows.slice(2)).toEqual(Array.from({ length: 8 }, () => ({
-      rank: '_',
-      displayName: '_',
-      weeklyPoints: '_',
-    })));
     expect(source.load).toHaveBeenCalledTimes(1);
   });
 

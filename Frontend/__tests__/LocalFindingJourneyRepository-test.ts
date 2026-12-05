@@ -1,43 +1,37 @@
-import { FindingJourney } from '../src/domain/FindingJourney';
-import { LocalFindingJourneyRepository } from '../src/data/LocalFindingJourneyRepository';
+import { LocalFindingJourneyRepository, StringStorage } from '../src/data/LocalFindingJourneyRepository';
+import type { FindingJourney } from '../src/domain/FindingJourney';
+
+const journey = (journeyId: string): FindingJourney => ({
+  journeyId,
+  finds: [],
+  startedAt: 1_000,
+  expiresAt: 2_000,
+  completedFindIds: [],
+  points: 0,
+  status: 'active',
+});
 
 describe('LocalFindingJourneyRepository', () => {
-  const journey: FindingJourney = {
-    journeyId: 'journey-1',
-    finds: [{ id: 1, name: 'Library', photoUrl: 'photo.jpg', latitude: 43, longitude: -111 }],
-    startedAt: 1_000,
-    expiresAt: 1_801_000,
-    completedFindIds: [],
-    points: 0,
-    status: 'active',
-  };
-
-  it('persists and reloads a journey', async () => {
-    const values = new Map<string, string>();
-    const storage = {
-      getItem: (key: string) => values.get(key) ?? null,
-      setItem: (key: string, value: string) => values.set(key, value),
-      removeItem: (key: string) => values.delete(key),
+  it('keeps journeys isolated by authenticated user ID and ignores the legacy shared record', async () => {
+    const values = new Map<string, string>([
+      ['byu-i-spy.finding-journey', JSON.stringify(journey('legacy-unknown-owner'))],
+    ]);
+    const storage: StringStorage = {
+      getItem: (key) => values.get(key) ?? null,
+      setItem: (key, value) => { values.set(key, value); },
+      removeItem: (key) => { values.delete(key); },
     };
-    const repository = new LocalFindingJourneyRepository(storage);
+    const accountA = new LocalFindingJourneyRepository('account-a', storage);
+    const accountB = new LocalFindingJourneyRepository('account-b', storage);
 
-    await repository.save(journey);
+    expect(await accountA.load()).toBeNull();
+    await accountA.save(journey('journey-a'));
+    expect(await accountB.load()).toBeNull();
 
-    await expect(repository.load()).resolves.toEqual(journey);
-  });
+    await accountB.save(journey('journey-b'));
 
-  it('clears a finished journey', async () => {
-    const values = new Map<string, string>();
-    const storage = {
-      getItem: (key: string) => values.get(key) ?? null,
-      setItem: (key: string, value: string) => values.set(key, value),
-      removeItem: (key: string) => values.delete(key),
-    };
-    const repository = new LocalFindingJourneyRepository(storage);
-    await repository.save(journey);
-
-    await repository.clear();
-
-    await expect(repository.load()).resolves.toBeNull();
+    expect(await accountA.load()).toMatchObject({ journeyId: 'journey-a' });
+    expect(await accountB.load()).toMatchObject({ journeyId: 'journey-b' });
+    expect(values.get('byu-i-spy.finding-journey')).toContain('legacy-unknown-owner');
   });
 });

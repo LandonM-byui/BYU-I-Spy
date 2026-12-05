@@ -6,7 +6,7 @@ export interface StringStorage {
   removeItem(key: string): void;
 }
 
-const JOURNEY_STORAGE_KEY = 'byu-i-spy.finding-journey';
+const JOURNEY_STORAGE_KEY_PREFIX = 'byu-i-spy.finding-journey:';
 const fallbackValues = new Map<string, string>();
 const fallbackStorage: StringStorage = {
   getItem: (key) => fallbackValues.get(key) ?? null,
@@ -15,10 +15,15 @@ const fallbackStorage: StringStorage = {
 };
 
 export class LocalFindingJourneyRepository implements FindingJourneyRepository {
+  private readonly key: string;
+
   constructor(
+    userId: string,
     private readonly storage: StringStorage = typeof globalThis.localStorage === 'undefined' ? fallbackStorage : globalThis.localStorage,
-    private readonly key = JOURNEY_STORAGE_KEY,
-  ) {}
+  ) {
+    if (!userId) throw new Error('A signed-in user ID is required to access Finding Journey progress.');
+    this.key = `${JOURNEY_STORAGE_KEY_PREFIX}${userId}`;
+  }
 
   async load(): Promise<FindingJourney | null> {
     const serialized = this.storage.getItem(this.key);

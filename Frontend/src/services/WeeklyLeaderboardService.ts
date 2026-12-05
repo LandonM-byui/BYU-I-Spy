@@ -4,8 +4,6 @@ import type {
   WeeklyLeaderboardSource,
 } from '../domain/WeeklyLeaderboard';
 
-const DISPLAYED_ROW_COUNT = 10;
-
 export class WeeklyLeaderboardService implements WeeklyLeaderboardReader {
   private readonly source: WeeklyLeaderboardSource;
 
@@ -15,16 +13,10 @@ export class WeeklyLeaderboardService implements WeeklyLeaderboardReader {
 
   async loadRows(): Promise<WeeklyLeaderboardRow[]> {
     const entries = await this.source.load();
-    const rows = entries.map((entry) => ({
+    return entries.map((entry) => ({
       rank: String(entry.rank),
       displayName: entry.display_name,
       weeklyPoints: String(entry.weekly_points),
     }));
-
-    while (rows.length < DISPLAYED_ROW_COUNT) {
-      rows.push({ rank: '_', displayName: '_', weeklyPoints: '_' });
-    }
-
-    return rows;
   }
 }

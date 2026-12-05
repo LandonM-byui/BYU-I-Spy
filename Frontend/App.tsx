@@ -1,6 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Platform } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as NavigationBar from 'expo-navigation-bar';
 import HomeScreen from './src/screens/HomeScreen';
 import LandingScreen from './src/screens/LandingScreen';
@@ -30,11 +31,8 @@ import SignUpModal from './src/components/SignUpModal';
 const dailyFindCamera = new ExpoDailyFindCamera();
 const dailyChallengeFunctions = new SupabaseDailyChallengeFunctions(supabase);
 const foundLocations = new SupabaseFoundLocations(supabase);
-const findingJourneyService = new FindingJourneyService({
-  landmarks: new SupabaseFindingJourneyLandmarks(supabase),
-  journeys: new LocalFindingJourneyRepository(),
-  awards: new SupabaseFindingJourneyAwarder(supabase),
-});
+const findingJourneyLandmarks = new SupabaseFindingJourneyLandmarks(supabase);
+const findingJourneyAwarder = new SupabaseFindingJourneyAwarder(supabase);
 const weeklyLeaderboardService = new WeeklyLeaderboardService(
   new SupabaseWeeklyLeaderboardFunctions(supabase),
 );
@@ -51,13 +49,20 @@ export default function App() {
   const [signUpError, setSignUpError] = useState<string | null>(null);
   const [isSigningUp, setIsSigningUp] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [authenticatedUserId, setAuthenticatedUserId] = useState<string | null>(null);
   const loadFoundLocations = useCallback(() => foundLocations.load(), []);
+  const findingJourneyService = useMemo(() => authenticatedUserId === null ? null : new FindingJourneyService({
+    landmarks: findingJourneyLandmarks,
+    journeys: new LocalFindingJourneyRepository(authenticatedUserId),
+    awards: findingJourneyAwarder,
+  }), [authenticatedUserId]);
 
   const handleSignIn = async (email: string, password: string) => {
     setIsSigningIn(true);
     setSignInError(null);
     try {
-      await authService.signIn(email, password);
+      const account = await authService.signIn(email, password);
+      setAuthenticatedUserId(account.id);
       setCurrentScreen('landing');
     } catch (error) {
       setSignInError(error instanceof Error ? error.message : 'Sign in failed. Please try again.');
@@ -73,6 +78,7 @@ export default function App() {
       const result = await authService.signUp(details);
       setIsSignUpOpen(false);
       if (result.hasSession) {
+        setAuthenticatedUserId(result.account.id);
         setCurrentScreen('landing');
       } else {
         setSignInError('Account created. Check your email to confirm it, then log in.');
@@ -88,6 +94,7 @@ export default function App() {
     setIsSigningOut(true);
     try {
       await authService.signOut();
+      setAuthenticatedUserId(null);
       setCurrentScreen('login');
       setSignInError(null);
     } finally {
@@ -105,7 +112,10 @@ export default function App() {
     let isMounted = true;
     void authService.restoreSession()
       .then((account) => {
-        if (isMounted && account) setCurrentScreen('landing');
+        if (isMounted && account) {
+          setAuthenticatedUserId(account.id);
+          setCurrentScreen('landing');
+        }
       })
       .catch((error) => {
         if (isMounted) {
@@ -118,7 +128,7 @@ export default function App() {
   }, []);
 
   return (
-    <>
+    <SafeAreaProvider>
       {currentScreen === 'login' ? (
         <HomeScreen
           onSignIn={handleSignIn}
@@ -169,8 +179,9 @@ export default function App() {
           onNavigateLeaderboard={() => setCurrentScreen('leaderboard')}
           onNavigateLogbook={() => setCurrentScreen('logbook')}
         />
-      ) : currentScreen === 'finding-journey' ? (
+      ) : currentScreen === 'finding-journey' && findingJourneyService !== null ? (
         <FindingJourneyScreen
+          key={authenticatedUserId}
           journeyService={findingJourneyService}
           onOpenCamera={() => captureDailyFindPhoto(dailyFindCamera)}
           onFindCompleted={() => foundLocations.invalidate()}
@@ -197,6 +208,6 @@ export default function App() {
         isSigningUp={isSigningUp}
       />
       <StatusBar style="auto" />
-    </>
+    </SafeAreaProvider>
   );
 }

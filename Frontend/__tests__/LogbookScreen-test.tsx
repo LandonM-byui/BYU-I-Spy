@@ -19,13 +19,13 @@ describe('Logbook screen', () => {
   });
 
   it('shows student service categories and the app navigation', async () => {
-    const { getByText, getByRole, getByPlaceholderText } = await render(<LogbookScreen />);
-    expect(getByText('Logbook')).toBeTruthy();
-    expect(getByRole('button', { name: 'Student services' })).toBeTruthy();
-    expect(getByRole('button', { name: 'Found locations' })).toBeTruthy();
+    const { getByRole, getByPlaceholderText } = await render(<LogbookScreen />);
+    expect(getByRole('header', { name: 'Explore' })).toBeTruthy();
+    expect(getByRole('button', { name: 'Student resources' })).toBeTruthy();
+    expect(getByRole('button', { name: 'Past daily finds' })).toBeTruthy();
     expect(getByPlaceholderText('Search student services')).toBeTruthy();
     expect(getByRole('button', { name: 'Academic support' })).toBeTruthy();
-    expect(getByRole('button', { name: 'Book' })).toBeTruthy();
+    expect(getByRole('button', { name: 'Explore' })).toBeTruthy();
   });
 
   it('renders the student services scroll list without a missing key warning', async () => {
@@ -45,7 +45,7 @@ describe('Logbook screen', () => {
       { id: 1, name: 'Library', description: 'Main library', photoUrl: 'https://example.com/library.jpg' },
     ]);
     const { getByRole, getByText } = await render(<LogbookScreen loadFoundLocations={loadFoundLocations} />);
-    await fireEvent.press(getByRole('button', { name: 'Found locations' }));
+    await fireEvent.press(getByRole('button', { name: 'Past daily finds' }));
     expect(await getByText('Library')).toBeTruthy();
     expect(loadFoundLocations).toHaveBeenCalled();
   });
@@ -64,12 +64,12 @@ describe('Logbook screen', () => {
     expect(queryByText('Academic Advising')).toBeNull();
   });
 
-  it('opens Logbook when the Book navigation item is pressed', async () => {
-    const { getByRole, getByText, getByLabelText } = await render(<App />);
+  it('opens Explore when the Explore navigation item is pressed', async () => {
+    const { getByRole, getByLabelText } = await render(<App />);
     await fireEvent.changeText(getByLabelText('Email'), 'user@example.com');
     await fireEvent.changeText(getByLabelText('Password'), 'secret');
     await fireEvent.press(getByRole('button', { name: 'Log In' }));
-    await fireEvent.press(getByRole('button', { name: 'Book' }));
-    expect(getByText('Logbook')).toBeTruthy();
+    await fireEvent.press(getByRole('button', { name: 'Explore' }));
+    expect(getByRole('header', { name: 'Explore' })).toBeTruthy();
   });
 });

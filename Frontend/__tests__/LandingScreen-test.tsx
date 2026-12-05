@@ -3,18 +3,28 @@ import LandingScreen from '../src/screens/LandingScreen';
 
 describe('LandingScreen', () => {
   it('shows the Daily Find and Finding Journey buttons', async () => {
-    const { getByRole } = await render(<LandingScreen />);
+    const { getByRole, getByText } = await render(<LandingScreen />);
 
+    expect(getByText('Explore your campus.')).toBeTruthy();
     expect(getByRole('button', { name: 'Daily Find' })).toBeTruthy();
     expect(getByRole('button', { name: 'Finding Journey' })).toBeTruthy();
+  });
+
+  it('opens Explore when a campus resource shortcut is pressed', async () => {
+    const onNavigateLogbook = jest.fn();
+    const { getByRole } = await render(<LandingScreen onNavigateLogbook={onNavigateLogbook} />);
+
+    await fireEvent.press(getByRole('button', { name: 'Browse campus resources' }));
+
+    expect(onNavigateLogbook).toHaveBeenCalledTimes(1);
   });
 
   it('shows the four bottom navigation buttons', async () => {
     const { getByRole } = await render(<LandingScreen />);
 
-    expect(getByRole('button', { name: 'Sign' })).toBeTruthy();
+    expect(getByRole('button', { name: 'Leaderboard' })).toBeTruthy();
     expect(getByRole('button', { name: 'Home' })).toBeTruthy();
-    expect(getByRole('button', { name: 'Book' })).toBeTruthy();
+    expect(getByRole('button', { name: 'Explore' })).toBeTruthy();
     expect(getByRole('button', { name: 'Profile' })).toBeTruthy();
   });
 

@@ -16,6 +16,7 @@ describe('LeaderboardScreen', () => {
     const { getByText } = await render(<LeaderboardScreen leaderboardReader={service} />);
 
     expect(getByText('Leaderboards')).toBeTruthy();
+    expect(getByText("This week's leaders")).toBeTruthy();
     expect(getByText('#')).toBeTruthy();
     expect(getByText('Name')).toBeTruthy();
     expect(getByText('Points')).toBeTruthy();
@@ -25,14 +26,15 @@ describe('LeaderboardScreen', () => {
     expect(service.loadRows).toHaveBeenCalledTimes(1);
   });
 
-  it('shows underscore placeholders in all columns for unused rows', async () => {
+  it('shows only real entries and encourages early explorers on a small leaderboard', async () => {
     const rows = [
       { rank: '1', displayName: 'Ada', weeklyPoints: '500' },
-      ...Array.from({ length: 9 }, () => ({ rank: '_', displayName: '_', weeklyPoints: '_' })),
+      { rank: '2', displayName: 'Lin', weeklyPoints: '400' },
     ];
-    const { getAllByText } = await render(<LeaderboardScreen leaderboardReader={leaderboardReader(rows)} />);
+    const { findByText, queryByText } = await render(<LeaderboardScreen leaderboardReader={leaderboardReader(rows)} />);
 
-    await waitFor(() => expect(getAllByText('_')).toHaveLength(27));
+    expect(await findByText("You're among the first campus explorers!")).toBeTruthy();
+    expect(queryByText('_')).toBeNull();
   });
 
   it('shows a loading state while the leaderboard request is pending', async () => {
@@ -71,7 +73,7 @@ describe('LeaderboardScreen', () => {
 
     await fireEvent.press(getByRole('button', { name: 'Home' }));
     await fireEvent.press(getByRole('button', { name: 'Profile' }));
-    await fireEvent.press(getByRole('button', { name: 'Sign' }));
+    await fireEvent.press(getByRole('button', { name: 'Leaderboard' }));
 
     expect(onNavigateHome).toHaveBeenCalledTimes(1);
     expect(onNavigateProfile).toHaveBeenCalledTimes(1);

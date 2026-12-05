@@ -21,6 +21,8 @@ describe('ProfileScreen', () => {
     const { getByText, queryByText, getByRole } = await render(<ProfileScreen profileReader={service} />);
 
     expect(await getByText('Ada Lovelace')).toBeTruthy();
+    expect(getByText('Your profile')).toBeTruthy();
+    expect(getByText('Account')).toBeTruthy();
     expect(getByText('ada')).toBeTruthy();
     expect(getByText('Current Points: 250')).toBeTruthy();
     expect(getByText('Overall Score: 1250')).toBeTruthy();

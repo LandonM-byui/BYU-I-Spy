@@ -25,4 +25,16 @@ describe('SignUpModal', () => {
       password: 'secret',
     });
   });
+
+  it('keeps the form keyboard-safe and lets users show the password', async () => {
+    const { getByLabelText, getByRole, getByTestId } = await render(
+      <SignUpModal visible onClose={jest.fn()} onSignUp={jest.fn()} />,
+    );
+
+    expect(getByTestId('sign-up-keyboard-avoiding')).toBeTruthy();
+    expect(getByTestId('sign-up-scroll-content')).toBeTruthy();
+    expect(getByLabelText('Password').props.secureTextEntry).toBe(true);
+    await fireEvent.press(getByRole('button', { name: 'Show password' }));
+    expect(getByLabelText('Password').props.secureTextEntry).toBe(false);
+  });
 });
