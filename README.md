@@ -123,6 +123,21 @@ The project does not currently define a separate lint or format command in `pack
 
 Supabase function tests are located under `Backend/supabase/functions`, and database tests are located under `Backend/supabase/tests`. Run them with the project’s installed Supabase/Deno tooling when available.
 
-## Demo
+## Reflections Section
+What we learned:
+- Communication is key.
+- Good planning is vital to success.
+- You will run into problems later down the line if everyone does not understand the why and how of the project.
+- I can work with others and agents to create software that works and doesn't create merge conflicts.
 
-Demo video: **[Add demo video link here]**
+What can be improved:
+- Showing up on time is vital.
+- Make sure that everyone has an as close to perfect understanding of the goal at the start.
+- Test more edge cases next time. Knowledge of edge cases is less time going back to fix things.
+- Create better design documents that can be referred back to by everyone.
+
+Future Plans:
+- Make the finds auto delete.
+- Profile pictures.
+- More campus locations.
+- Integration with class? Maybe but probably not gonna happen.
